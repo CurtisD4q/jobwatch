@@ -170,7 +170,7 @@ func (o Options) changed() {
 // shared view out of date, since the action may have changed the crontab
 // or the history.
 func (o Options) do(ctx *mint.Ctx, a action.Action) action.Outcome {
-	out := toolsui.Do(ctx, action.Doer{Exec: o.Book.Exec, Record: o.Book.Record}, a)
+	out := toolsui.Do(ctx, action.Doer{Exec: o.Book.Exec, Record: o.record()}, a)
 	o.changed()
 	return out
 }

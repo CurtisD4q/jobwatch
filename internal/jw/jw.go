@@ -15,6 +15,7 @@ import (
 	jobhealth "github.com/CurtisD4q/pmin-jobhealth"
 	loom "github.com/CurtisD4q/pmin-loom"
 	"github.com/CurtisD4q/pmin-tools/action"
+	"github.com/CurtisD4q/pmin-tools/audit"
 	"github.com/CurtisD4q/pmin-tools/run"
 )
 
@@ -33,6 +34,10 @@ type Options struct {
 	// Name is what the command is called in help and messages: "jobwatch"
 	// when empty.
 	Name string
+	// Record keeps the audit record of what jobwatch itself changes:
+	// turning the schedule on or off. Nil is Recorder(). A job's runs are
+	// not written here: its history is their record.
+	Record action.Recorder
 	// Home is the history a cron line records into: cron runs jobwatch
 	// without --dir, so it is always the default folder. Empty is Dir
 	// (tests, where the two are the same).
@@ -175,4 +180,27 @@ func jsonFlag(args []string) (map[string]bool, bool) {
 		return nil, false
 	}
 	return map[string]bool{"--json": *asJSON}, true
+}
+
+// Recorder is where jobwatch records what it changes itself (the schedule,
+// the crontab): ~/.local/share/jobwatch/audit.jsonl, or under
+// $XDG_DATA_HOME. A change is refused unless it can be recorded, so when
+// the record cannot be opened each change says why it was refused.
+func Recorder() action.Recorder {
+	log, err := audit.Open(audit.DefaultPath("jobwatch"))
+	if err != nil {
+		return noRecord{err}
+	}
+	return log
+}
+
+type noRecord struct{ err error }
+
+func (n noRecord) Record(action.Entry) error { return n.err }
+
+func (o Options) record() action.Recorder {
+	if o.Record != nil {
+		return o.Record
+	}
+	return Recorder()
 }

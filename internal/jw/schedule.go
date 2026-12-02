@@ -88,7 +88,7 @@ func scheduleOn(o Options, spec string, js bool) int {
 		fmt.Fprintln(o.err(), "this schedule has no undo")
 		return 1
 	}
-	out := action.Doer{Exec: o.book().Exec, Ask: action.AskFunc(func(action.Plan, *action.Result) bool { return true })}.Do(context.Background(), a)
+	out := action.Doer{Exec: o.book().Exec, Ask: action.AskFunc(func(action.Plan, *action.Result) bool { return true }), Record: o.record()}.Do(context.Background(), a)
 	if !out.OK() {
 		if out.Err != nil {
 			fmt.Fprintln(o.err(), out.Err)
@@ -114,7 +114,7 @@ func scheduleUndo(o Options, js bool) int {
 		fmt.Fprintln(o.err(), err)
 		return 1
 	}
-	out := action.Doer{Exec: b.Exec, Ask: action.AskFunc(func(action.Plan, *action.Result) bool { return true })}.Do(context.Background(), a)
+	out := action.Doer{Exec: b.Exec, Ask: action.AskFunc(func(action.Plan, *action.Result) bool { return true }), Record: o.record()}.Do(context.Background(), a)
 	if !out.OK() {
 		if out.Err != nil {
 			fmt.Fprintln(o.err(), out.Err)

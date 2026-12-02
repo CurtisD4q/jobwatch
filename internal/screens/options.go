@@ -11,6 +11,7 @@ import (
 
 	jobhealth "github.com/CurtisD4q/pmin-jobhealth"
 	loom "github.com/CurtisD4q/pmin-loom"
+	"github.com/CurtisD4q/pmin-tools/action"
 )
 
 // Options configure the screens.
@@ -21,6 +22,10 @@ type Options struct {
 	Program string
 	// Home is the history cron lines record into (see jw.Options.Home).
 	Home string
+
+	// Record keeps the audit record of what jobwatch changes from its
+	// screens (the schedule, the crontab). Nil is jw.Recorder().
+	Record action.Recorder
 
 	// Version is jobwatch's version, shown on Settings.
 	Version string
@@ -72,4 +77,11 @@ func capital(s string) string {
 		r[0] -= 'a' - 'A'
 	}
 	return string(r)
+}
+
+func (o Options) record() action.Recorder {
+	if o.Record != nil {
+		return o.Record
+	}
+	return jw.Recorder()
 }

@@ -11,13 +11,14 @@ import (
 	"time"
 
 	"github.com/CurtisD4q/pmin-tools/action"
+	"github.com/CurtisD4q/pmin-tools/audit"
 	"github.com/CurtisD4q/pmin-tools/run"
 
 	loom "github.com/CurtisD4q/pmin-loom"
 )
 
 func opts(dir string) Options {
-	return Options{Dir: dir, Exec: run.Local{}, Program: "/usr/local/bin/jobwatch", Stdout: &bytes.Buffer{}, Stderr: &bytes.Buffer{}}
+	return Options{Dir: dir, Exec: run.Local{}, Program: "/usr/local/bin/jobwatch", Stdout: &bytes.Buffer{}, Stderr: &bytes.Buffer{}, Record: &audit.Memory{}}
 }
 
 func buffers(o Options) (*bytes.Buffer, *bytes.Buffer) {

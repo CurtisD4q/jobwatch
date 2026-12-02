@@ -10,7 +10,7 @@ import (
 )
 
 func (o Options) jwOpts() jw.Options {
-	return jw.Options{Dir: o.Book.Dir, Exec: o.Book.Exec, Program: o.Program, Home: o.Home, Now: o.Book.Now}
+	return jw.Options{Dir: o.Book.Dir, Exec: o.Book.Exec, Program: o.Program, Home: o.Home, Now: o.Book.Now, Record: o.Record}
 }
 
 // BackgroundCheck turns the check that sends alerts on and off, and sets
