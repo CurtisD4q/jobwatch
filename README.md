@@ -6,7 +6,7 @@ Most backup failures are slow and predictable: data grows, runs take longer, the
 
 A standalone terminal app built with [pmin](https://github.com/CurtisD4q/pmin), like [cairn](https://github.com/CurtisD4q/cairn) and [susynth](https://github.com/CurtisD4q/susynth): one program, no daemon, no database. The same program records your jobs, checks them in the background, and shows how they are doing.
 
-**Install:** `curl -fsSL https://raw.githubusercontent.com/CurtisD4q/jobwatch/main/install.sh | sh` (Linux and macOS; [more ways below](#install)).
+**Install:** `curl -fsSL https://raw.githubusercontent.com/CurtisD4q/jobwatch/main/install.sh | sh` (Linux; there are macOS builds too, which are not tested; [more ways below](#install)).
 
 > **Warning: do not put recording in front of a job you depend on yet.** A recorded command does not get most of your environment variables, and only the end of its output is passed on. See [Known problems](#known-problems).
 
@@ -52,6 +52,8 @@ The command makes two checks before it installs anything. The checksum shows the
 Or by hand, which also works on a machine with no internet: download the archive for your machine and `SHA256SUMS` from Releases, carry them over, and run `sha256sum -c --ignore-missing SHA256SUMS`. Where the GitHub CLI is available, `gh attestation verify jobwatch-*.tar.gz --repo CurtisD4q/jobwatch --signer-repo CurtisD4q/pmin` checks who built it. Then unpack it and run `./jobwatch install`. The download can be deleted afterwards.
 
 Arch users can build the `jobwatch-bin` package from [`packaging/aur`](packaging/aur), and Gentoo users the ebuild in [`packaging/gentoo`](packaging/gentoo); both install the release archive.
+
+jobwatch keeps a record of what it changes itself (turning its schedule on or off) in `~/.local/share/jobwatch/audit.jsonl`: one line before the change runs and one with how it ended. If that record cannot be written, the change is refused. A job's own runs are in its history.
 
 To remove it: `jobwatch uninstall`. Your settings and data are kept.
 
