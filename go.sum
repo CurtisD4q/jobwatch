@@ -4,8 +4,8 @@ github.com/CurtisD4q/pmin-contracts v0.0.0-20261201004450-76fffa29725f h1:1sUdw7
 github.com/CurtisD4q/pmin-contracts v0.0.0-20261201004450-76fffa29725f/go.mod h1:V51I9TvLKOmEvbI8eG6lxnqBSquWMPPUvjinqnHyB90=
 github.com/CurtisD4q/pmin-jobhealth v0.0.0-20261122215810-5ac92606b92f h1:BfwFIOvrGyEwlx/HTGtZWDvp4QijloJ5cl/akCtm1U0=
 github.com/CurtisD4q/pmin-jobhealth v0.0.0-20261122215810-5ac92606b92f/go.mod h1:XoSveXYuq6oPqJVFG7uqqO9XoFZQDM5J48nNyCGSGwI=
-github.com/CurtisD4q/pmin-kit v0.0.0-20261201171337-f80da27da4f3 h1:i7mh+2PFWq4IXuKxHYhoyenaXTWnqPV6IpW2diDgyVI=
-github.com/CurtisD4q/pmin-kit v0.0.0-20261201171337-f80da27da4f3/go.mod h1:3RWloBSZGy9T2QqvwKxBjt6wQ5oUgIc6Mo7rO2BzZXU=
+github.com/CurtisD4q/pmin-kit v0.0.0-20261203024208-54aa5cd5f826 h1:j424vCy6ZNkR6OB5lVZ9LT3oSRT+nB5q+RuIkxWeNY0=
+github.com/CurtisD4q/pmin-kit v0.0.0-20261203024208-54aa5cd5f826/go.mod h1:3RWloBSZGy9T2QqvwKxBjt6wQ5oUgIc6Mo7rO2BzZXU=
 github.com/CurtisD4q/pmin-loom v0.0.0-20261202222702-a82c939ee8a6 h1:MXUaUsuBTN8RffPC7Um/p4NxBonhjKga/4Ubyp1tFnc=
 github.com/CurtisD4q/pmin-loom v0.0.0-20261202222702-a82c939ee8a6/go.mod h1:R5IH34o6Jz86ET0gnMmMga4YJSZlelncYAWreO9aYZQ=
 github.com/CurtisD4q/pmin-tools v0.0.0-20261203003435-d15cfbc30465 h1:hZm7rwoeNi+7GBKJoVC0LhR2BN+x47xpFKA6b+0ZXks=

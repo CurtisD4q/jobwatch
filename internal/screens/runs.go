@@ -112,6 +112,8 @@ func runRows(o Options, name string) []mint.Row {
 	var rows []mint.Row
 	if len(lens) >= 2 {
 		rows = append(rows, mint.Note("Lengths, oldest to newest:"), mint.Note(fmt.Sprintf("%s  %s to %s", sparkline(lens), length(lo), length(hi))))
+		rows = append(rows, mint.Action(mint.ActionOpts{ID: "chart", Label: "Chart the lengths", Hint: "as a line",
+			OnActivate: func(ctx *mint.Ctx) { ctx.Push(LengthChart(o, name)) }}))
 	}
 	shown := runs
 	if len(shown) > 12 {
@@ -166,4 +168,58 @@ func runDetail(r loom.Run) string {
 		}
 	}
 	return strings.TrimRight(b.String(), "\n")
+}
+
+// runLengths are how long a job's runs that finished took, oldest first,
+// from its last n runs, with the unit they are given in: seconds for a
+// quick job, minutes for a longer one, hours beyond that.
+func runLengths(o Options, name string, n int) (vals []float64, unit string) {
+	runs, _ := o.Book.History(name, n)
+	hi := 0.0
+	for i := len(runs) - 1; i >= 0; i-- {
+		if r := runs[i]; r.OK && r.Skip == "" {
+			v := r.Duration().Seconds()
+			vals = append(vals, v)
+			hi = math.Max(hi, v)
+		}
+	}
+	div := 1.0
+	switch unit = " s"; {
+	case hi >= 2*3600:
+		div, unit = 3600, " h"
+	case hi >= 120:
+		div, unit = 60, " min"
+	}
+	for i := range vals {
+		vals[i] /= div
+	}
+	return vals, unit
+}
+
+// LengthChart is a job's run lengths as a line, over its last 120 runs:
+// the same as the row of blocks in Runs, with room to see a trend. It
+// reads the history each time it is drawn, so a run that ends shows up.
+func LengthChart(o Options, name string) *mint.Screen {
+	_, unit := runLengths(o, name, 120)
+	return &mint.Screen{
+		Title: "Lengths of " + name, Boxed: true, TopTitle: "Runs that finished",
+		Sections: []mint.Section{{Rows: []mint.Row{
+			mint.Note("How long each run that finished took, oldest on the left. Failed and skipped runs are left out."),
+			mint.Value(mint.ValueOpts{Label: "Runs drawn", Get: func() string {
+				v, _ := runLengths(o, name, 120)
+				if len(v) == 0 {
+					return "none yet"
+				}
+				lo, hi := v[0], v[0]
+				for _, x := range v {
+					lo, hi = math.Min(lo, x), math.Max(hi, x)
+				}
+				return fmt.Sprintf("%d · %.0f to %.0f%s", len(v), lo, hi, unit)
+			}}),
+		}}},
+		Panes: []*mint.Pane{mint.PlotPane("How long it took", unit, func() []float64 {
+			v, _ := runLengths(o, name, 120)
+			return v
+		})},
+	}
 }

@@ -27,6 +27,10 @@ jobwatch opens on its launch menu. On the pages after that, an icon for each pag
 | ![Guide: what jobwatch is for, and the first steps](screenshots/guide.png) | ![Phone Screenshot: ](screenshots/phone.png) |
 | **Guide.** What jobwatch is for and how to start; `?` opens it from any page.| The launch menu at 52 columns, with each page's description wrapped under its name |
 
+![A job's run lengths over eight weeks as a line: a slow climb with two long nights](screenshots/chart.png)
+
+**Chart the lengths.** On a job's page, each finished run's length as a line. Shown with seeded runs.
+
 ## What it does
 
 - **One word a job.** `fine`, `overdue`, `failing`, `slowing`, `overrunning`, `new`, `running`, `changed`: worst first, with the one thing most worth doing in the amber line at the top.

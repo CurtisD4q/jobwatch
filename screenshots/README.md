@@ -35,3 +35,6 @@ rail.
 | `confirm.png` | Add job, a line not yet recorded, after naming it | 100 × 22 |
 | `check.png` | Check | 100 × 20 |
 | `guide.png` | Guide | 100 × 30 |
+| `chart.png` | a job, then Chart the lengths | 100 × 26 |
+
+`chart.png` was added later, from a build on pmin-kit `54aa5cd`, with sixty seeded nightly runs. It was drawn by a different tool from the others, so its letter shapes differ slightly.

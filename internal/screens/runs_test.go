@@ -99,3 +99,29 @@ func TestSettingsRowPerFinding(t *testing.T) {
 		t.Fatalf("b muted, c sent:\n%s", frame)
 	}
 }
+
+func TestLengthChart(t *testing.T) {
+	b := &loom.Book{Dir: t.TempDir(), Exec: run.Local{}}
+	for _, argv := range [][]string{{"true"}, {"true"}, {"false"}, {"true"}} {
+		loom.HandleArgs(b, append([]string{loom.RecordFlag, "nightly", "--"}, argv...))
+	}
+	o := Options{Book: b}
+	vals, unit := runLengths(o, "nightly", 120)
+	if len(vals) != 3 || unit != " s" {
+		t.Fatalf("the failed run is left out: %v %q", vals, unit)
+	}
+	if !strings.Contains(text(Evidence(o, "nightly")), "Chart the lengths") {
+		t.Fatal("Runs offers the chart")
+	}
+	frame := text(LengthChart(o, "nightly"))
+	for _, w := range []string{"Lengths of nightly", "How long it took", "Runs drawn", " s"} {
+		if !strings.Contains(frame, w) {
+			t.Errorf("lacks %q:\n%s", w, frame)
+		}
+	}
+	// A job with no runs still draws.
+	if v, _ := runLengths(o, "nosuch", 120); len(v) != 0 {
+		t.Fatal(v)
+	}
+	text(LengthChart(o, "nosuch"))
+}
