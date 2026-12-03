@@ -2,8 +2,8 @@
 
 The images the main README shows, made from the program itself and not drawn
 by hand. They show seeded runs, not anyone's real jobs. These were taken from
-a build of `main` at `7f594c8` with the fix for text wrapping beside the icon
-rail.
+a build of `main` at `2dbe910`, on pmin-kit `873d22f`: the footer shows state
+and messages, and names no keys.
 
 1. Seed a history under a `HOME` made for the purpose (`/home/demo`), in
    `.local/share/mint-loom`, with `XDG_DATA_HOME` unset: the scheduled check
@@ -22,7 +22,7 @@ rail.
    twice the size (16 × 36 pixels a cell, with a 24-pixel margin). Block
    elements, `▓` and box lines are drawn as shapes, since a font's glyphs for
    them do not always fill the cell. A glyph DejaVu Sans Mono lacks comes
-   from another font (`⏲` from FreeSerif).
+   from another font (`⏲` from FreeSerif). Every shot is drawn the same way.
 
 | File | Screen | Size |
 |---|---|---|
@@ -36,5 +36,3 @@ rail.
 | `check.png` | Check | 100 × 20 |
 | `guide.png` | Guide | 100 × 30 |
 | `chart.png` | a job, then Chart the lengths | 100 × 26 |
-
-`chart.png` was added later, from a build on pmin-kit `54aa5cd`, with sixty seeded nightly runs. It was drawn by a different tool from the others, so its letter shapes differ slightly.
