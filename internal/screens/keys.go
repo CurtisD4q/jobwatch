@@ -39,9 +39,9 @@ func (o Options) withKeys(scr *mint.Screen) *mint.Screen {
 		if j.what == scr.Title {
 			continue
 		}
-		scr.Keys = append(scr.Keys, mint.ScreenKey{Key: j.key, Do: func(ctx *mint.Ctx) { ctx.Push(j.open(o)) }})
+		scr.Keys = append(scr.Keys, mint.ScreenKey{Key: j.key, Label: "open " + j.what, Do: func(ctx *mint.Ctx) { ctx.Push(j.open(o)) }})
 	}
-	scr.Keys = append(scr.Keys, mint.ScreenKey{Key: "r", Do: func(ctx *mint.Ctx) {
+	scr.Keys = append(scr.Keys, mint.ScreenKey{Key: "r", Label: "read the history and crontab again", Do: func(ctx *mint.Ctx) {
 		o.changed()
 		ctx.Toast("Read again.")
 	}})

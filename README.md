@@ -25,7 +25,7 @@ jobwatch opens on its launch menu. On the pages after that, an icon for each pag
 | ![The one change to the crontab, shown before and after, waiting for Yes or No](screenshots/confirm.png) | ![The background check: on, in shadow mode, and where alerts are written](screenshots/check.png) |
 | **One change, shown first.** The line before and after, before anything is written. | **The background check.** Runs on a schedule; in shadow it writes what it would send and sends nothing. |
 | ![Guide: what jobwatch is for, and the first steps](screenshots/guide.png) | ![Phone Screenshot: ](screenshots/phone.png) |
-| **Guide.** What jobwatch is for and how to start; `?` opens it from any page.| The launch menu at 52 columns, with each page's description wrapped under its name |
+| **Guide.** What jobwatch is for, how to start, and every key; `?` opens it from any page. The footer shows state and messages, not keys.| The launch menu at 52 columns, with each page's description wrapped under its name |
 
 ![A job's run lengths over eight weeks as a line: a slow climb with two long nights](screenshots/chart.png)
 

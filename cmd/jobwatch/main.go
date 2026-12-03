@@ -58,6 +58,9 @@ func main() {
 		Note:    screens.HomeNote(o),
 		Status:  screens.HomeStatus(o),
 		Context: screens.HomeContext(o),
+		// The footer shows the state and messages, not the keys: the
+		// Guide (?) lists every key.
+		HideKeys: true,
 		QuickStart: []string{
 			"jobwatch watches the jobs cron runs. Put this in front of a",
 			"crontab line, and each run of it is recorded:",
