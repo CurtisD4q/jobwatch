@@ -2,10 +2,10 @@ github.com/CurtisD4q/pmin-base v0.0.0-20261202235659-2dabf170decf h1:CjDWybj5JVK
 github.com/CurtisD4q/pmin-base v0.0.0-20261202235659-2dabf170decf/go.mod h1:HN1tNRcYB9Xb0Zgji5fy0moaCgHZi8mDrlatMRr1J00=
 github.com/CurtisD4q/pmin-contracts v0.0.0-20261203004333-34bdfc9e7a6d h1:PHZop5A9pkdShR4dIdYsPTqwuDlS1I485vZGL8oNeGQ=
 github.com/CurtisD4q/pmin-contracts v0.0.0-20261203004333-34bdfc9e7a6d/go.mod h1:Sg9EQUgzcTuD1X6d0GnYGB2TcgcFnjdfnw7D2Ms7sXk=
-github.com/CurtisD4q/pmin-jobhealth v0.0.0-20261202235731-aee6a8d9b55a h1:E0I+GyN8E4ivDKD2uB0YIs+2Ol6vkVEvN8ip6SKRGoM=
-github.com/CurtisD4q/pmin-jobhealth v0.0.0-20261202235731-aee6a8d9b55a/go.mod h1:XoSveXYuq6oPqJVFG7uqqO9XoFZQDM5J48nNyCGSGwI=
-github.com/CurtisD4q/pmin-kit v0.0.0-20261203212133-a54c22c8a6fa h1:4NqbFCTTG1xa/R5KXUCArUGIMT59rmLFRLiVBBPvtGM=
-github.com/CurtisD4q/pmin-kit v0.0.0-20261203212133-a54c22c8a6fa/go.mod h1:3RWloBSZGy9T2QqvwKxBjt6wQ5oUgIc6Mo7rO2BzZXU=
+github.com/CurtisD4q/pmin-jobhealth v0.0.0-20261203222136-2c22eccbabe2 h1:B7h1vKsryHWegQyFRkRSxhOD9j8rIEyMN4ti3Ur9834=
+github.com/CurtisD4q/pmin-jobhealth v0.0.0-20261203222136-2c22eccbabe2/go.mod h1:XoSveXYuq6oPqJVFG7uqqO9XoFZQDM5J48nNyCGSGwI=
+github.com/CurtisD4q/pmin-kit v0.0.0-20261203222751-7fadfbe43f6c h1:D/zY34gY/RXQ8wq4a0IC1sr3AVolQFw7e86wYpIHobE=
+github.com/CurtisD4q/pmin-kit v0.0.0-20261203222751-7fadfbe43f6c/go.mod h1:3RWloBSZGy9T2QqvwKxBjt6wQ5oUgIc6Mo7rO2BzZXU=
 github.com/CurtisD4q/pmin-loom v0.0.0-20261203004457-aa81ab90cd2c h1:Z4QicudP4vl51HkM0+serrSihRKADfWI/+e0rzCX6gM=
 github.com/CurtisD4q/pmin-loom v0.0.0-20261203004457-aa81ab90cd2c/go.mod h1:LDVurDD9Ew+03jR2MOj8UNCYKopMcMGKj37lO+U7jNk=
 github.com/CurtisD4q/pmin-tools v0.0.0-20261203003435-d15cfbc30465 h1:hZm7rwoeNi+7GBKJoVC0LhR2BN+x47xpFKA6b+0ZXks=
