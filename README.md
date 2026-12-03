@@ -203,7 +203,7 @@ jobwatch was built in a container without systemd, a running cron daemon or a de
 
 Built in: plain words throughout, state always written out (never colour alone), the same keys on every page after the launch menu, keyboard and mouse, Emacs and vim key styles, and layouts that stack on a narrow terminal.
 
-Not yet done: it has **not been tested with a screen reader or braille display**, or with people who have learning disabilities. A full-screen interface that redraws in place is hard for screen readers; until there is a plain mode, `jobwatch report` gives the same states as text. Treat the above as groundwork, not a claim.
+Not yet done: it has **not been tested with a screen reader or braille display**, or with people who have learning disabilities. A full-screen interface that redraws in place is hard for screen readers; until there is a plain mode, `jobwatch report` gives the same states as text. Two first steps exist: `MINT_ACCESSIBLE=1 jobwatch` puts the terminal's own cursor on the selected row and stops the screen changing on pointer movement, and `jobwatch --screen NAME --text` prints a page as plain text. Treat the above as groundwork, not a claim.
 
 ## In Emacs
 
