@@ -87,6 +87,9 @@ func shorten(s string, n int) string {
 
 var nameJunk = regexp.MustCompile(`[^a-z0-9]+`)
 
+// subcommandWord is a word such as "backup" or "dry-run".
+var subcommandWord = regexp.MustCompile(`^[a-z][a-z-]*$`)
+
 // suggestName is a job name from a command: the program and, when it is a
 // plain word, what it is asked to do ("restic-backup", "updatedb").
 func suggestName(cmd string) string {
@@ -96,7 +99,7 @@ func suggestName(cmd string) string {
 	}
 	base := strings.TrimSuffix(filepath.Base(w[0]), filepath.Ext(w[0]))
 	parts := []string{base}
-	if len(w) > 1 && regexp.MustCompile(`^[a-z][a-z-]*$`).MatchString(w[1]) {
+	if len(w) > 1 && subcommandWord.MatchString(w[1]) {
 		parts = append(parts, w[1])
 	}
 	name := strings.Trim(nameJunk.ReplaceAllString(strings.ToLower(strings.Join(parts, "-")), "-"), "-")
