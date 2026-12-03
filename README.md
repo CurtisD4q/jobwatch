@@ -53,7 +53,7 @@ Or by hand, which also works on a machine with no internet: download the archive
 
 Arch users can build the `jobwatch-bin` package from [`packaging/aur`](packaging/aur), and Gentoo users the ebuild in [`packaging/gentoo`](packaging/gentoo); both install the release archive.
 
-jobwatch keeps a record of what it changes itself (turning its schedule on or off) in `~/.local/share/jobwatch/audit.jsonl`: one line before the change runs and one with how it ended. If that record cannot be written, the change is refused. A job's own runs are in its history.
+jobwatch keeps a record of what it changes itself (turning its schedule on or off) in `~/.local/share/jobwatch/audit.jsonl`: one line before the change runs and one with how it ended. If that record cannot be written, the change is refused. Each line carries the hash of the line before it: `jobwatch audit verify` says whether the record has been changed and where, `jobwatch audit head` prints its line count and last hash to keep somewhere else, and `jobwatch audit export csv` or `export syslog` writes it out. A job's own runs are in its history.
 
 To remove it: `jobwatch uninstall`. Your settings and data are kept.
 

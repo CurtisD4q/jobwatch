@@ -126,6 +126,10 @@ func Main(args []string, o Options) int {
 		return importCmd(args[1:], o)
 	case "respace":
 		return respaceCmd(args[1:], o)
+	case "audit":
+		// The record of what jobwatch itself changed (its schedule): check
+		// it, print its head, or write it out.
+		return audit.Run(o.name(), audit.DefaultPath("jobwatch"), args[1:], o.out(), o.err())
 	case "-h", "--help", "help":
 		fmt.Fprintln(o.out(), usage(o.name()))
 		return 0
@@ -147,6 +151,7 @@ func usage(name string) string {
 {cmd} import journal --unit UNIT [--since 90d] [--user]
 {cmd} import rclone|rsync|cron --name JOB FILE
 {cmd} respace [--window 2h] [--json]
+{cmd} audit verify | head | export csv | export syslog | path
 
 Exit 0 is fine, 1 is a problem, 2 is usage.
 check writes one line per alert. An alert is the finding only.
