@@ -135,11 +135,14 @@ func Jobs(o Options) *mint.Screen {
 			return
 		}
 		if len(rep.Statuses) == 0 {
-			s.Sections = []mint.Section{{Rows: []mint.Row{
-				mint.Note("No jobs yet."),
-				mint.Note("Put this in front of a crontab line:"),
-				mint.Note("  " + o.command() + " record NAME -- COMMAND"),
-			}}}
+			rows := mint.Empty(mint.EmptyOpts{Icon: "✦", Title: "No jobs yet",
+				Text:   "A job appears here once one of its runs has been recorded.",
+				Action: "Add a job", Hint: "from your crontab",
+				OnActivate: func(c *mint.Ctx) { c.Push(AddJobs(o)) }})
+			rows = append(rows, mint.Spacer(),
+				mint.Note("Or put this in front of a crontab line yourself:"),
+				mint.Note("  "+o.command()+" record NAME -- COMMAND"))
+			s.Sections = []mint.Section{{Rows: rows}}
 			return
 		}
 		statuses := worstFirst(rep.Statuses)

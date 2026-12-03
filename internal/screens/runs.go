@@ -3,6 +3,7 @@ package screens
 import (
 	"fmt"
 	"math"
+	"sort"
 	"strings"
 	"time"
 
@@ -91,7 +92,7 @@ func result(r loom.Run) string {
 func runRows(o Options, name string) []mint.Row {
 	runs, err := o.Book.History(name, 30)
 	if err != nil || len(runs) == 0 {
-		return []mint.Row{mint.Note("No runs recorded.")}
+		return mint.Empty(mint.EmptyOpts{Icon: "◇", Title: "No runs recorded", Text: "This job's runs appear here, newest first, as each one ends."})
 	}
 	var lens []float64
 	var lo, hi time.Duration
@@ -205,7 +206,8 @@ func LengthChart(o Options, name string) *mint.Screen {
 		Title: "Lengths of " + name, Boxed: true, TopTitle: "Runs that finished",
 		Sections: []mint.Section{{Rows: []mint.Row{
 			mint.Note("How long each run that finished took, oldest on the left. Failed and skipped runs are left out."),
-			mint.Value(mint.ValueOpts{Label: "Runs drawn", Get: func() string {
+			mint.Note("Green is the job's usual length, amber a third longer than usual, red two thirds longer."),
+			mint.Value(mint.ValueOpts{Label: "Runs drawn", Flash: true, Get: func() string {
 				v, _ := runLengths(o, name, 120)
 				if len(v) == 0 {
 					return "none yet"
@@ -217,9 +219,35 @@ func LengthChart(o Options, name string) *mint.Screen {
 				return fmt.Sprintf("%d · %.0f to %.0f%s", len(v), lo, hi, unit)
 			}}),
 		}}},
-		Panes: []*mint.Pane{mint.PlotPane("How long it took", unit, func() []float64 {
-			v, _ := runLengths(o, name, 120)
-			return v
-		})},
+		Panes: []*mint.Pane{{Title: "How long it took", Draw: func(p *mint.Paint, _ bool) {
+			// The line is green at the job's usual length, amber once a run
+			// took a third longer than usual and red at two thirds longer.
+			v, unit := runLengths(o, name, 120)
+			w, h := p.Size()
+			if len(v) == 0 || w < 12 || h < 2 {
+				p.Text(1, 0, "Nothing to plot yet.", mint.RoleMuted)
+				return
+			}
+			lo, hi := v[0], v[0]
+			for _, x := range v {
+				lo, hi = math.Min(lo, x), math.Max(hi, x)
+			}
+			top, bottom := fmt.Sprintf("%.0f%s", hi, unit), fmt.Sprintf("%.0f%s", lo, unit)
+			gutter := max(len(top), len(bottom)) + 2
+			p.Text(1, 0, top, mint.RoleMuted)
+			p.Text(1, h-1, bottom, mint.RoleMuted)
+			usual := usualLength(v)
+			p.PlotLevels(gutter, 0, w-gutter, h, v, mint.Levels{Warn: usual * 4 / 3, Bad: usual * 5 / 3})
+		}}},
 	}
+}
+
+// usualLength is the middle of the lengths: half the runs took less.
+func usualLength(v []float64) float64 {
+	if len(v) == 0 {
+		return 0
+	}
+	s := append([]float64(nil), v...)
+	sort.Float64s(s)
+	return s[len(s)/2]
 }
