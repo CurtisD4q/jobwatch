@@ -205,8 +205,7 @@ func LengthChart(o Options, name string) *mint.Screen {
 	return &mint.Screen{
 		Title: "Lengths of " + name, Boxed: true, TopTitle: "Runs that finished",
 		Sections: []mint.Section{{Rows: []mint.Row{
-			mint.Note("How long each run that finished took, oldest on the left. Failed and skipped runs are left out."),
-			mint.Note("Green is the job's usual length, amber a third longer than usual, red two thirds longer."),
+			mint.Note("Runs that finished, oldest on the left. Green is the usual length, amber a third longer, red two thirds longer."),
 			mint.Value(mint.ValueOpts{Label: "Runs drawn", Flash: true, Get: func() string {
 				v, _ := runLengths(o, name, 120)
 				if len(v) == 0 {
