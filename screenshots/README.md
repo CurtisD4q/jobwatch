@@ -2,8 +2,9 @@
 
 The images the main README shows, made from the program itself and not drawn
 by hand. They show seeded runs, not anyone's real jobs. These were taken from
-a build of `main` on pmin-kit `c7de69d`: a rule above the footer, and the
-footer shows state and messages and names no keys.
+a build of `main` on pmin-kit `a2a85e6`: a rule above the footer, no keys in
+it, a shadow under pop-ups, and the run-length chart coloured by how far a run
+is from the job's usual length.
 
 1. Seed a history under a `HOME` made for the purpose (`/home/demo`), in
    `.local/share/mint-loom`, with `XDG_DATA_HOME` unset: the scheduled check
