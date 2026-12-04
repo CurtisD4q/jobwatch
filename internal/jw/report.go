@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	jobhealth "github.com/CurtisD4q/pmin-jobhealth"
-	"github.com/CurtisD4q/pmin-loom/health"
+	jobhealth "github.com/CurtisD4q/min-jobhealth"
+	"github.com/CurtisD4q/min-loom/health"
 )
 
 type jobJSON struct {

@@ -10,12 +10,12 @@ import (
 	"time"
 
 	"github.com/CurtisD4q/jobwatch/internal/jw"
-	jobhealth "github.com/CurtisD4q/pmin-jobhealth"
-	mint "github.com/CurtisD4q/pmin-kit"
-	loom "github.com/CurtisD4q/pmin-loom"
-	"github.com/CurtisD4q/pmin-loom/health"
-	"github.com/CurtisD4q/pmin-tools/action"
-	toolsui "github.com/CurtisD4q/pmin-tools/ui"
+	jobhealth "github.com/CurtisD4q/min-jobhealth"
+	mint "github.com/CurtisD4q/min-kit"
+	loom "github.com/CurtisD4q/min-loom"
+	"github.com/CurtisD4q/min-loom/health"
+	"github.com/CurtisD4q/min-tools/action"
+	toolsui "github.com/CurtisD4q/min-tools/ui"
 )
 
 // A screen is redrawn on every key, and its Refresh runs each time. Reading

@@ -159,7 +159,7 @@ Of what a command printed, the last 2,000 characters are kept, with passwords an
 - **Jobs without end times** (a cron log) are marked lower confidence.
 - **Contention between jobs is always worded as a hint.** Moving one job is the test.
 
-The false-alarm rate and the detection of planted faults are measured against a simulator, with a scorecard every change has to hold or improve. It lives in [pmin-jobhealth](https://github.com/CurtisD4q/pmin-jobhealth/blob/main/SCORECARD.md).
+The false-alarm rate and the detection of planted faults are measured against a simulator, with a scorecard every change has to hold or improve. It lives in [min-jobhealth](https://github.com/CurtisD4q/min-jobhealth/blob/main/SCORECARD.md).
 
 ## Safety, and what it does not do
 
@@ -215,7 +215,7 @@ emacs -batch -l jobwatch.el -l jobwatch-test.el -f ert-run-tests-batch-and-exit
 
 ## Built from
 
-jobwatch is a program built with pmin (tier `example` in `pmin.json`). [pmin-loom](https://github.com/CurtisD4q/pmin-loom) records the jobs and reads their history, [pmin-jobhealth](https://github.com/CurtisD4q/pmin-jobhealth) (the engine behind Loom's health checks) judges them, and [pmin-kit](https://github.com/CurtisD4q/pmin-kit) draws the screens. Loom never imports the engine, so jobwatch uses pmin-jobhealth directly: its checks, alert tracking, mutes and the day picture. The checks, the simulator and the scorecard live in pmin-jobhealth; jobwatch's own commands (`internal/jw`) and screens (`internal/screens`) live here.
+jobwatch is a program built with pmin (tier `example` in `pmin.json`). [min-loom](https://github.com/CurtisD4q/min-loom) records the jobs and reads their history, [min-jobhealth](https://github.com/CurtisD4q/min-jobhealth) (the engine behind Loom's health checks) judges them, and [min-kit](https://github.com/CurtisD4q/min-kit) draws the screens. Loom never imports the engine, so jobwatch uses min-jobhealth directly: its checks, alert tracking, mutes and the day picture. The checks, the simulator and the scorecard live in min-jobhealth; jobwatch's own commands (`internal/jw`) and screens (`internal/screens`) live here.
 
 ## Licence
 

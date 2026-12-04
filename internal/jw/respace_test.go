@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	jobhealth "github.com/CurtisD4q/pmin-jobhealth"
+	jobhealth "github.com/CurtisD4q/min-jobhealth"
 )
 
 func runsAt(hour, min int, dur time.Duration, n int) []jobhealth.Run {

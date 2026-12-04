@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	jobhealth "github.com/CurtisD4q/pmin-jobhealth"
-	mint "github.com/CurtisD4q/pmin-kit"
+	jobhealth "github.com/CurtisD4q/min-jobhealth"
+	mint "github.com/CurtisD4q/min-kit"
 )
 
 // Day is the 24-hour screen: each job's usual run, the slow tail, and the

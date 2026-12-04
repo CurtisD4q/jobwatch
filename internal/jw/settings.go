@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	loom "github.com/CurtisD4q/pmin-loom"
-	"github.com/CurtisD4q/pmin-tools/action"
+	loom "github.com/CurtisD4q/min-loom"
+	"github.com/CurtisD4q/min-tools/action"
 )
 
 // CheckSettings is how the background check is set up.

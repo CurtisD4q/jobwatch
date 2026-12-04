@@ -3,8 +3,8 @@ package screens
 import (
 	"time"
 
-	jobhealth "github.com/CurtisD4q/pmin-jobhealth"
-	mint "github.com/CurtisD4q/pmin-kit"
+	jobhealth "github.com/CurtisD4q/min-jobhealth"
+	mint "github.com/CurtisD4q/min-kit"
 )
 
 const (

@@ -2,7 +2,7 @@
 
 The images the main README shows, made from the program itself and not drawn
 by hand. They show seeded runs, not anyone's real jobs. These were taken from
-a build of `main` on pmin-kit `a2a85e6`: a rule above the footer, no keys in
+a build of `main` on min-kit `a2a85e6`: a rule above the footer, no keys in
 it, a shadow under pop-ups, and the run-length chart coloured by how far a run
 is from the job's usual length.
 

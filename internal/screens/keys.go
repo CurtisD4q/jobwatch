@@ -4,7 +4,7 @@ import (
 	"os"
 	"path/filepath"
 
-	mint "github.com/CurtisD4q/pmin-kit"
+	mint "github.com/CurtisD4q/min-kit"
 )
 
 // jump is a key that opens a screen, the same on every jobwatch screen.

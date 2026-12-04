@@ -3,7 +3,7 @@ package jw
 import (
 	"fmt"
 
-	loom "github.com/CurtisD4q/pmin-loom"
+	loom "github.com/CurtisD4q/min-loom"
 )
 
 func record(args []string, o Options) int {

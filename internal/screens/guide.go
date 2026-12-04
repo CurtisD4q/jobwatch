@@ -4,7 +4,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	mint "github.com/CurtisD4q/pmin-kit"
+	mint "github.com/CurtisD4q/min-kit"
 )
 
 // Guide is the short orientation: what jobwatch does, in a few steps, in
