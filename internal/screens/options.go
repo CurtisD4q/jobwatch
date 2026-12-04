@@ -1,6 +1,6 @@
 // Package screens is jobwatch's interface: the job list, a job's evidence,
 // runs and settings, the day, re-spacing, adding a job from the crontab,
-// the background check and its alerts. It reads mint-loom's health checks
+// the background check and its alerts. It reads min-loom's health checks
 // and records; it never changes a schedule on its own.
 package screens
 

@@ -7,7 +7,7 @@ it, a shadow under pop-ups, and the run-length chart coloured by how far a run
 is from the job's usual length.
 
 1. Seed a history under a `HOME` made for the purpose (`/home/demo`), in
-   `.local/share/mint-loom`, with `XDG_DATA_HOME` unset: the scheduled check
+   `.local/share/min-loom`, with `XDG_DATA_HOME` unset: the scheduled check
    is not passed that variable. Use `jobwatch import` and run records in
    Loom's format. Install jobwatch where a crontab would call it
    (`/usr/local/bin/jobwatch`), so the crontab change shows a real path. A
