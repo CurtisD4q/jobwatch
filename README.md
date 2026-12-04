@@ -113,7 +113,7 @@ The same on every page after the launch menu (on the menu itself, use ↑↓ and
 | `s` | Settings |
 | `r` | Read the history and crontab again |
 
-Arrows move, Enter opens or changes, Tab moves between panes, `[` `]` size them, `y` copies, `b` goes back, `q` quits. The mouse works too. `MINT_KEYS=emacs` or `vim` adds those key styles. Colours are jobwatch's own until you pick a theme on the Theme screen, or set `MINT_PALETTE`.
+Arrows move, Enter opens or changes, Tab moves between panes, `[` `]` size them, `y` copies, `b` goes back, `q` quits. The mouse works too. `MIN_KEYS=emacs` or `vim` adds those key styles. Colours are jobwatch's own until you pick a theme on the Theme screen, or set `MIN_PALETTE`.
 
 Screens update by themselves when a job records a run or the crontab changes.
 
@@ -203,7 +203,7 @@ jobwatch was built in a container without systemd, a running cron daemon or a de
 
 Built in: plain words throughout, state always written out (never colour alone), the same keys on every page after the launch menu, keyboard and mouse, Emacs and vim key styles, and layouts that stack on a narrow terminal.
 
-Not yet done: it has **not been tested with a screen reader or braille display**, or with people who have learning disabilities. A full-screen interface that redraws in place is hard for screen readers; until there is a plain mode, `jobwatch report` gives the same states as text. Two first steps exist: `MINT_ACCESSIBLE=1 jobwatch` puts the terminal's own cursor on the selected row and stops the screen changing on pointer movement, and `jobwatch --screen NAME --text` prints a page as plain text. Treat the above as groundwork, not a claim.
+Not yet done: it has **not been tested with a screen reader or braille display**, or with people who have learning disabilities. A full-screen interface that redraws in place is hard for screen readers; until there is a plain mode, `jobwatch report` gives the same states as text. Two first steps exist: `MIN_ACCESSIBLE=1 jobwatch` puts the terminal's own cursor on the selected row and stops the screen changing on pointer movement, and `jobwatch --screen NAME --text` prints a page as plain text. Treat the above as groundwork, not a claim.
 
 ## In Emacs
 
