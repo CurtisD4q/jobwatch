@@ -3,7 +3,7 @@ package jw
 import (
 	"fmt"
 
-	jobhealth "github.com/CurtisD4q/pmin-jobhealth"
+	jobhealth "github.com/CurtisD4q/min-jobhealth"
 )
 
 // timelineJSON is one day, midnight to midnight, in minutes of the day.

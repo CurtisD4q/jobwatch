@@ -9,9 +9,9 @@ import (
 
 	"github.com/CurtisD4q/jobwatch/internal/jw"
 
-	jobhealth "github.com/CurtisD4q/pmin-jobhealth"
-	loom "github.com/CurtisD4q/pmin-loom"
-	"github.com/CurtisD4q/pmin-tools/action"
+	jobhealth "github.com/CurtisD4q/min-jobhealth"
+	loom "github.com/CurtisD4q/min-loom"
+	"github.com/CurtisD4q/min-tools/action"
 )
 
 // Options configure the screens.

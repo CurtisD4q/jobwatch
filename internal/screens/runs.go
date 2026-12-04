@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	mint "github.com/CurtisD4q/pmin-kit"
-	loom "github.com/CurtisD4q/pmin-loom"
+	mint "github.com/CurtisD4q/min-kit"
+	loom "github.com/CurtisD4q/min-loom"
 )
 
 const sparkBlocks = "▁▂▃▄▅▆▇█"

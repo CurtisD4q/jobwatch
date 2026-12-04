@@ -1,14 +1,14 @@
 package screens
 
 import (
-	mint "github.com/CurtisD4q/pmin-kit"
+	mint "github.com/CurtisD4q/min-kit"
 	"strings"
 	"testing"
 	"time"
 
-	jobhealth "github.com/CurtisD4q/pmin-jobhealth"
-	loom "github.com/CurtisD4q/pmin-loom"
-	"github.com/CurtisD4q/pmin-tools/run"
+	jobhealth "github.com/CurtisD4q/min-jobhealth"
+	loom "github.com/CurtisD4q/min-loom"
+	"github.com/CurtisD4q/min-tools/run"
 )
 
 func TestSparkline(t *testing.T) {

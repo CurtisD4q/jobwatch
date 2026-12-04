@@ -1,10 +1,10 @@
 package screens
 
 import (
-	"os"
 	"path/filepath"
 
-	mint "github.com/CurtisD4q/pmin-kit"
+	"github.com/CurtisD4q/min-base/util"
+	mint "github.com/CurtisD4q/min-kit"
 )
 
 // jump is a key that opens a screen, the same on every jobwatch screen.
@@ -63,7 +63,7 @@ func Settings(o Options) *mint.Screen {
 			mint.Note("r   read the history and crontab again"),
 		)
 		keys = append(keys, wrapped("↑↓ move, ⏎ open or change, Tab next pane, [ ] pane size, y copy, b back, q quit", "")...)
-		style := os.Getenv("MINT_KEYS")
+		style := util.Getenv("MIN_KEYS")
 		if style == "" {
 			style = "default"
 		}
@@ -78,7 +78,7 @@ func Settings(o Options) *mint.Screen {
 		look := []mint.Row{
 			mint.Value(mint.ValueOpts{Label: "Key style", Get: func() string { return style }}),
 		}
-		look = append(look, wrapped("Set MINT_KEYS=emacs or vim for those key styles. Colours are jobwatch's own until you choose a theme on Theme, or set MINT_PALETTE.", "")...)
+		look = append(look, wrapped("Set MIN_KEYS=emacs or vim for those key styles. Colours are jobwatch's own until you choose a theme on Theme, or set MIN_PALETTE.", "")...)
 		about := []mint.Row{mint.Value(mint.ValueOpts{Label: "Version", Get: func() string { return o.version() }})}
 		s.Sections = []mint.Section{{Name: "Keys", Rows: keys}, {Name: "Where things are kept", Rows: kept}, {Name: "Look", Rows: look}, {Name: "jobwatch", Rows: about}}
 	}

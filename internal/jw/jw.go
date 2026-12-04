@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
-	jobhealth "github.com/CurtisD4q/pmin-jobhealth"
-	loom "github.com/CurtisD4q/pmin-loom"
-	"github.com/CurtisD4q/pmin-tools/action"
-	"github.com/CurtisD4q/pmin-tools/audit"
-	"github.com/CurtisD4q/pmin-tools/run"
+	jobhealth "github.com/CurtisD4q/min-jobhealth"
+	loom "github.com/CurtisD4q/min-loom"
+	"github.com/CurtisD4q/min-tools/action"
+	"github.com/CurtisD4q/min-tools/audit"
+	"github.com/CurtisD4q/min-tools/run"
 )
 
 // CheckRecipe is the recipe whose schedule runs the check.

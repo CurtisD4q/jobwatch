@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	loom "github.com/CurtisD4q/pmin-loom"
-	"github.com/CurtisD4q/pmin-tools/action"
+	loom "github.com/CurtisD4q/min-loom"
+	"github.com/CurtisD4q/min-tools/action"
 )
 
 func schedule(args []string, o Options) int {

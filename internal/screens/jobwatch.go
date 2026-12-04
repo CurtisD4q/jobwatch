@@ -2,8 +2,8 @@ package screens
 
 import (
 	"fmt"
-	jobhealth "github.com/CurtisD4q/pmin-jobhealth"
-	mint "github.com/CurtisD4q/pmin-kit"
+	jobhealth "github.com/CurtisD4q/min-jobhealth"
+	mint "github.com/CurtisD4q/min-kit"
 	"sort"
 	"strings"
 	"time"
@@ -314,7 +314,7 @@ var termCols = func() int {
 	return cols
 }
 
-// wrapped is a run of text as a note. pmin-kit wraps a note to the width of
+// wrapped is a run of text as a note. min-kit wraps a note to the width of
 // its pane, beside the page rail, and indents each line as the first is, so
 // a finding stays readable on a narrow screen rather than being cut off.
 func wrapped(text, indent string) []mint.Row {

@@ -7,8 +7,8 @@ import (
 	"sort"
 	"time"
 
-	jobhealth "github.com/CurtisD4q/pmin-jobhealth"
-	"github.com/CurtisD4q/pmin-loom/health"
+	jobhealth "github.com/CurtisD4q/min-jobhealth"
+	"github.com/CurtisD4q/min-loom/health"
 )
 
 // Move is one suggested change of a job's usual start. Nothing here is applied.

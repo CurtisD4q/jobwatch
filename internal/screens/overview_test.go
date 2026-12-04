@@ -6,10 +6,10 @@ import (
 	"time"
 
 	"github.com/CurtisD4q/jobwatch/internal/jw"
-	jobhealth "github.com/CurtisD4q/pmin-jobhealth"
-	mint "github.com/CurtisD4q/pmin-kit"
-	loom "github.com/CurtisD4q/pmin-loom"
-	"github.com/CurtisD4q/pmin-tools/run"
+	jobhealth "github.com/CurtisD4q/min-jobhealth"
+	mint "github.com/CurtisD4q/min-kit"
+	loom "github.com/CurtisD4q/min-loom"
+	"github.com/CurtisD4q/min-tools/run"
 )
 
 func overviewText(o Options) string {

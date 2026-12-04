@@ -113,7 +113,7 @@ The same on every page after the launch menu (on the menu itself, use ↑↓ and
 | `s` | Settings |
 | `r` | Read the history and crontab again |
 
-Arrows move, Enter opens or changes, Tab moves between panes, `[` `]` size them, `y` copies, `b` goes back, `q` quits. The mouse works too. `MINT_KEYS=emacs` or `vim` adds those key styles. Colours are jobwatch's own until you pick a theme on the Theme screen, or set `MINT_PALETTE`.
+Arrows move, Enter opens or changes, Tab moves between panes, `[` `]` size them, `y` copies, `b` goes back, `q` quits. The mouse works too. `MIN_KEYS=emacs` or `vim` adds those key styles. Colours are jobwatch's own until you pick a theme on the Theme screen, or set `MIN_PALETTE`.
 
 Screens update by themselves when a job records a run or the crontab changes.
 
@@ -159,7 +159,7 @@ Of what a command printed, the last 2,000 characters are kept, with passwords an
 - **Jobs without end times** (a cron log) are marked lower confidence.
 - **Contention between jobs is always worded as a hint.** Moving one job is the test.
 
-The false-alarm rate and the detection of planted faults are measured against a simulator, with a scorecard every change has to hold or improve. It lives in [pmin-jobhealth](https://github.com/CurtisD4q/pmin-jobhealth/blob/main/SCORECARD.md).
+The false-alarm rate and the detection of planted faults are measured against a simulator, with a scorecard every change has to hold or improve. It lives in [min-jobhealth](https://github.com/CurtisD4q/min-jobhealth/blob/main/SCORECARD.md).
 
 ## Safety, and what it does not do
 
@@ -203,7 +203,7 @@ jobwatch was built in a container without systemd, a running cron daemon or a de
 
 Built in: plain words throughout, state always written out (never colour alone), the same keys on every page after the launch menu, keyboard and mouse, Emacs and vim key styles, and layouts that stack on a narrow terminal.
 
-Not yet done: it has **not been tested with a screen reader or braille display**, or with people who have learning disabilities. A full-screen interface that redraws in place is hard for screen readers; until there is a plain mode, `jobwatch report` gives the same states as text. Two first steps exist: `MINT_ACCESSIBLE=1 jobwatch` puts the terminal's own cursor on the selected row and stops the screen changing on pointer movement, and `jobwatch --screen NAME --text` prints a page as plain text. Treat the above as groundwork, not a claim.
+Not yet done: it has **not been tested with a screen reader or braille display**, or with people who have learning disabilities. A full-screen interface that redraws in place is hard for screen readers; until there is a plain mode, `jobwatch report` gives the same states as text. Two first steps exist: `MIN_ACCESSIBLE=1 jobwatch` puts the terminal's own cursor on the selected row and stops the screen changing on pointer movement, and `jobwatch --screen NAME --text` prints a page as plain text. Treat the above as groundwork, not a claim.
 
 ## In Emacs
 
@@ -215,7 +215,7 @@ emacs -batch -l jobwatch.el -l jobwatch-test.el -f ert-run-tests-batch-and-exit
 
 ## Built from
 
-jobwatch is a program built with pmin (tier `example` in `pmin.json`). [pmin-loom](https://github.com/CurtisD4q/pmin-loom) records the jobs and reads their history, [pmin-jobhealth](https://github.com/CurtisD4q/pmin-jobhealth) (the engine behind Loom's health checks) judges them, and [pmin-kit](https://github.com/CurtisD4q/pmin-kit) draws the screens. Loom never imports the engine, so jobwatch uses pmin-jobhealth directly: its checks, alert tracking, mutes and the day picture. The checks, the simulator and the scorecard live in pmin-jobhealth; jobwatch's own commands (`internal/jw`) and screens (`internal/screens`) live here.
+jobwatch is a program built with pmin (tier `example` in `pmin.json`). [min-loom](https://github.com/CurtisD4q/min-loom) records the jobs and reads their history, [min-jobhealth](https://github.com/CurtisD4q/min-jobhealth) (the engine behind Loom's health checks) judges them, and [min-kit](https://github.com/CurtisD4q/min-kit) draws the screens. Loom never imports the engine, so jobwatch uses min-jobhealth directly: its checks, alert tracking, mutes and the day picture. The checks, the simulator and the scorecard live in min-jobhealth; jobwatch's own commands (`internal/jw`) and screens (`internal/screens`) live here.
 
 ## Licence
 

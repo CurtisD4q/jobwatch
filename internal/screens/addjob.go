@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"strings"
 
-	mint "github.com/CurtisD4q/pmin-kit"
-	loom "github.com/CurtisD4q/pmin-loom"
+	mint "github.com/CurtisD4q/min-kit"
+	loom "github.com/CurtisD4q/min-loom"
 )
 
 // AddJobs lists the lines of the person's own crontab and records the runs

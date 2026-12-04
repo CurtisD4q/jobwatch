@@ -4,7 +4,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	mint "github.com/CurtisD4q/pmin-kit"
+	mint "github.com/CurtisD4q/min-kit"
 )
 
 // Guide is the short orientation: what jobwatch does, in a few steps, in
@@ -34,7 +34,7 @@ func Guide(o Options) *mint.Screen {
 		rows = append(rows, mint.Note(k[0]+strings.Repeat(" ", max(2, 16-utf8.RuneCountInString(k[0])))+k[1]))
 	}
 	rows = append(rows, mint.Spacer())
-	rows = append(rows, wrapped("Set MINT_KEYS=emacs or vim for those key styles.", "")...)
+	rows = append(rows, wrapped("Set MIN_KEYS=emacs or vim for those key styles.", "")...)
 	return o.withKeys(&mint.Screen{Icon: "?", Title: "Guide", Hints: " ↑↓ scroll   b back   q quit ", Sections: []mint.Section{{Rows: rows}}})
 }
 

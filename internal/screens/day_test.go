@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	jobhealth "github.com/CurtisD4q/pmin-jobhealth"
+	jobhealth "github.com/CurtisD4q/min-jobhealth"
 )
 
 // Where the next job starts is one column, even when the start is read

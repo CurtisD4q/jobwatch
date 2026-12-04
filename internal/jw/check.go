@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	jobhealth "github.com/CurtisD4q/pmin-jobhealth"
-	"github.com/CurtisD4q/pmin-tools/action"
+	jobhealth "github.com/CurtisD4q/min-jobhealth"
+	"github.com/CurtisD4q/min-tools/action"
 )
 
 func check(args []string, o Options) int {

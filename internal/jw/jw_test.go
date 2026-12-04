@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/CurtisD4q/pmin-tools/action"
-	"github.com/CurtisD4q/pmin-tools/audit"
-	"github.com/CurtisD4q/pmin-tools/run"
+	"github.com/CurtisD4q/min-tools/action"
+	"github.com/CurtisD4q/min-tools/audit"
+	"github.com/CurtisD4q/min-tools/run"
 
-	loom "github.com/CurtisD4q/pmin-loom"
+	loom "github.com/CurtisD4q/min-loom"
 )
 
 func opts(dir string) Options {

@@ -9,12 +9,12 @@ import (
 	"time"
 	"unicode/utf8"
 
-	mint "github.com/CurtisD4q/pmin-kit"
-	loom "github.com/CurtisD4q/pmin-loom"
-	"github.com/CurtisD4q/pmin-tools/run"
+	mint "github.com/CurtisD4q/min-kit"
+	loom "github.com/CurtisD4q/min-loom"
+	"github.com/CurtisD4q/min-tools/run"
 )
 
-// inApp draws a page as the program would, with pmin-kit's own page rail.
+// inApp draws a page as the program would, with min-kit's own page rail.
 func inApp(open func() *mint.Screen, cols int) string {
 	app := &mint.App{Title: "Jobwatch", Items: []mint.HomeItem{{Icon: "x", Label: "T", Open: func() *mint.Screen {
 		s := open()
