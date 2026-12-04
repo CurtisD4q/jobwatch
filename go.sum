@@ -8,5 +8,5 @@ github.com/CurtisD4q/min-kit v0.0.0-20261204205028-934b97859c4f h1:CE3/gHUD5KEPp
 github.com/CurtisD4q/min-kit v0.0.0-20261204205028-934b97859c4f/go.mod h1:5LhqUHgV4j3jaZOz/UH42hYW3+1mcX5sb97uCCcrKUs=
 github.com/CurtisD4q/min-loom v0.0.0-20261204204947-331e95d978b2 h1:mIQ1Cv75xiZOGvg0kJGx+Odhb700zZA33B6xnun5ST4=
 github.com/CurtisD4q/min-loom v0.0.0-20261204204947-331e95d978b2/go.mod h1:5v1YXcK42zppjwuL5sIHp0vhOR36h1E6BJsNxsNWylA=
-github.com/CurtisD4q/min-tools v0.0.0-20261204190345-9cc13aa2449f h1:baBKl91D1cuY2yfivvYelav0ahYgE6Cc+dlqYfw5afg=
-github.com/CurtisD4q/min-tools v0.0.0-20261204190345-9cc13aa2449f/go.mod h1:8/Yi5YNwEvx5clC6GXGMa0Jir1Pg5VT/q8OY4gRGvQQ=
+github.com/CurtisD4q/min-tools v0.0.0-20261204215913-df1dfa739941 h1:BX9C8Gw7hm0Z5cKzUeZ/XdzAD/n2BWXfPUQB6cuycBw=
+github.com/CurtisD4q/min-tools v0.0.0-20261204215913-df1dfa739941/go.mod h1:8/Yi5YNwEvx5clC6GXGMa0Jir1Pg5VT/q8OY4gRGvQQ=
