@@ -134,7 +134,7 @@ jobwatch respace                     suggest start times; nothing is applied
 
 ## Where things are kept
 
-Everything is in `~/.local/share/mint-loom/` (or `$XDG_DATA_HOME/mint-loom`), private to you:
+Everything is in `~/.local/share/min-loom/` (or `$XDG_DATA_HOME/min-loom`), private to you:
 
 | | |
 |---|---|
