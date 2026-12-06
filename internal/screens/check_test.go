@@ -14,7 +14,7 @@ func TestBackgroundCheckScreen(t *testing.T) {
 	b := &loom.Book{Dir: t.TempDir(), Exec: tabExec{}}
 	o := Options{Book: b, Program: "/usr/local/bin/jobwatch"}
 	frame := text(BackgroundCheck(o))
-	for _, w := range []string{"Check", "off", "Mode", "sends alerts", "Desktop notifications", "Shadow mode writes"} {
+	for _, w := range []string{"Check", "off", "Mode", "sends alerts", "Desktop notifications", "Shadow mode", "Writes what the check would send"} {
 		if !strings.Contains(frame, w) {
 			t.Errorf("lacks %q:\n%s", w, frame)
 		}

@@ -96,7 +96,7 @@ func Import(o Options) *mint.Screen {
 			logs = append(logs, mint.Action(mint.ActionOpts{ID: "imp-log-" + kind, Label: kind + " log…",
 				OnActivate: func(ctx *mint.Ctx) { importLog(ctx, o, kind) }}))
 		}
-		about := wrapped("Imported runs are kept apart from the runs jobwatch records, and marked lower confidence (◌). A cron log has start times only, so it shows missed runs and nothing about how long they took. What the logs say is not kept.", "")
+		about := []mint.Row{caption("◌ Imported runs are kept apart from the runs jobwatch records, and marked lower confidence. A cron log has start times only, so it shows missed runs and nothing about how long they took. What the logs say is not kept.")}
 		s.Sections = []mint.Section{
 			{Name: "From the journal, last 90 days", Rows: journal},
 			{Name: "From a log file", Rows: logs},

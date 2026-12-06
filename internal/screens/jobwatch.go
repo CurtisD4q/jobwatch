@@ -270,10 +270,16 @@ func Evidence(o Options, name string) *mint.Screen {
 			s.Sections = []mint.Section{{Rows: []mint.Row{mint.Note("No job called " + name + " is recorded.")}}}
 			return
 		}
-		head := wrapped(describe(*status), "")
-		if status.Confidence == "low" {
-			head = append(head, wrapped("Read from an outside log, so this is lower confidence.", "")...)
+		// Now: the state as a headline in the list's own mark, then why.
+		head := []mint.Row{mint.Label(mint.StyleTitle, stateGlyph(*status)+" "+status.State)}
+		if status.Says != "" {
+			head = append(head, wrapped(sentence(status.Says), "")...)
 		}
+		if status.Confidence == "low" {
+			head = append(head, caption("◌ Read from an outside log, so this is lower confidence."))
+		}
+		// Evidence: each finding is a heading with its mark, what it says,
+		// and the numbers behind it hanging off it.
 		var found []mint.Row
 		for _, f := range rep.Findings {
 			if f.Job != name {
@@ -281,15 +287,19 @@ func Evidence(o Options, name string) *mint.Screen {
 			}
 			tag := ""
 			if ok, _ := jobhealth.Muted(mutes, f); ok {
-				tag = " (muted)"
+				tag = " · muted"
 			}
-			found = append(found, wrapped(f.Level.String()+tag+"  "+string(f.Kind)+": "+f.Says, "")...)
-			for _, e := range f.Evidence {
-				found = append(found, wrapped(e, "   ")...)
+			if len(found) > 0 {
+				found = append(found, mint.Spacer())
 			}
+			found = append(found, mint.Label(mint.StyleHeading, levelGlyph(f.Level)+" "+string(f.Kind)+" · "+f.Level.String()+tag))
+			if f.Says != status.Says { // Now has already said it
+				found = append(found, wrapped(sentence(f.Says), "")...)
+			}
+			found = append(found, tree(f.Evidence)...)
 		}
 		if len(found) == 0 {
-			found = []mint.Row{mint.Note("Nothing to report for this job.")}
+			found = []mint.Row{caption("✓ Nothing to report for this job.")}
 		}
 		s.Sections = []mint.Section{
 			{Name: "Now", Rows: head},
@@ -300,7 +310,7 @@ func Evidence(o Options, name string) *mint.Screen {
 				mint.Action(mint.ActionOpts{ID: "day", Label: "Day",
 					Get:        func() string { return "⏎" },
 					OnActivate: func(ctx *mint.Ctx) { ctx.Push(Day(o)) }}),
-				mint.Note("It never changes a schedule itself."),
+				caption("It never changes a schedule itself."),
 			}},
 		}
 	}

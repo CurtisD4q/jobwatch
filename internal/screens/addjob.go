@@ -22,18 +22,25 @@ func AddJobs(o Options) *mint.Screen {
 			s.Sections = []mint.Section{{Rows: []mint.Row{mint.Note(err.Error())}}}
 			return
 		}
-		intro := wrapped("Choose a line of your crontab to record its runs. It keeps its schedule, and its output and exit code still reach cron.", "")
+		intro := []mint.Row{caption("Choose a line of your crontab to record its runs. It keeps its schedule, and its output and exit code still reach cron.")}
 		if why := o.cannotChange(); why != "" {
-			intro = append(intro, wrapped(capital(why)+".", "")...)
+			intro = append(intro, caption(capital(why)+"."))
 		}
+		// Each line: its mark (✓ recorded, + can be recorded, ! needs the
+		// shell), when, what it runs, and where it stands.
 		var rows []mint.Row
-		for i, cl := range lines {
-			cl := cl
-			rows = append(rows, mint.Action(mint.ActionOpts{
-				ID:    "cron-" + string(rune('a'+i%26)) + cl.Schedule,
-				Label: cl.Schedule + "  " + shorten(commandOf(cl), 48),
-				Get:   func() string { return lineState(cl) },
-				OnActivate: func(ctx *mint.Ctx) {
+		if len(lines) > 0 {
+			cells := make([][]string, len(lines))
+			for i, cl := range lines {
+				cells[i] = []string{cl.Schedule, shorten(commandOf(cl), 48), lineState(cl)}
+			}
+			rows = []mint.Row{mint.Table(mint.TableOpts{
+				ID:      "crontab",
+				Rows:    cells,
+				Columns: []mint.Column{{Dim: true}, {}, {Dim: true}},
+				Mark:    func(i int, _ []string) mint.Mark { return lineMark(lines[i]) },
+				OnSelect: func(ctx *mint.Ctx, i int, _ []string) {
+					cl := lines[i]
 					switch {
 					case cl.Recorded != "":
 						stopRecording(ctx, o, cl)
@@ -46,14 +53,25 @@ func AddJobs(o Options) *mint.Screen {
 						startRecording(ctx, o, cl)
 					}
 				},
-			}))
+			})}
 		}
 		if len(rows) == 0 {
-			rows = []mint.Row{mint.Note("Your crontab has no job lines.")}
+			rows = []mint.Row{caption("Your crontab has no job lines.")}
 		}
 		s.Sections = []mint.Section{{Rows: intro}, {Name: "Your crontab", Rows: rows}}
 	}
 	return o.withKeys(scr)
+}
+
+// lineMark is a crontab line's mark: recorded, can be, or cannot be as it is.
+func lineMark(cl loom.CronLine) mint.Mark {
+	switch {
+	case cl.Recorded != "":
+		return mint.Mark{Glyph: "✓", Kind: mint.BadgeOK}
+	case cl.Shell != "":
+		return mint.Mark{Glyph: "!", Kind: mint.BadgeWarn}
+	}
+	return mint.Mark{Glyph: "+", Kind: mint.BadgeInfo}
 }
 
 func lineState(cl loom.CronLine) string {
