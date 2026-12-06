@@ -10,4 +10,4 @@ require (
 	github.com/CurtisD4q/min-tools v0.0.0-20261204215913-df1dfa739941
 )
 
-require github.com/CurtisD4q/min-contracts v0.0.0-20261204190536-d35a013281ee // indirect
+require github.com/CurtisD4q/min-contracts v0.0.0-20261205003154-370539c5ad12 // indirect
