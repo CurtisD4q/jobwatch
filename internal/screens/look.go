@@ -34,22 +34,6 @@ func stateGlyph(st jobhealth.Status) string { return jobMark(st).Glyph }
 // caption is a line in the muted colour: what explains rather than says.
 func caption(text string) mint.Row { return mint.Label(mint.StyleCaption, text) }
 
-// tree hangs details off the line above them, as a finding's evidence:
-//
-//	├ Last success: Sat 5 Dec 02:46
-//	╰ Last attempt: Sun 6 Dec 02:00
-func tree(lines []string) []mint.Row {
-	rows := make([]mint.Row, 0, len(lines))
-	for i, l := range lines {
-		branch := "├ "
-		if i == len(lines)-1 {
-			branch = "╰ "
-		}
-		rows = append(rows, caption(branch+l))
-	}
-	return rows
-}
-
 // runBar is a run's length as a short rule, to scale with the longest run
 // shown, so a slow night stands out down the column without reading it.
 func runBar(secs, longest float64, width int) string {

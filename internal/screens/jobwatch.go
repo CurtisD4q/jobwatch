@@ -296,7 +296,7 @@ func Evidence(o Options, name string) *mint.Screen {
 			if f.Says != status.Says { // Now has already said it
 				found = append(found, wrapped(sentence(f.Says), "")...)
 			}
-			found = append(found, tree(f.Evidence)...)
+			found = append(found, mint.Tree(mint.Leaves(f.Evidence...)...))
 		}
 		if len(found) == 0 {
 			found = []mint.Row{caption("✓ Nothing to report for this job.")}
