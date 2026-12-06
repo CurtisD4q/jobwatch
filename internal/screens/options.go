@@ -9,7 +9,6 @@ import (
 
 	"github.com/CurtisD4q/jobwatch/internal/jw"
 
-	jobhealth "github.com/CurtisD4q/min-jobhealth"
 	loom "github.com/CurtisD4q/min-loom"
 	"github.com/CurtisD4q/min-tools/action"
 )
@@ -52,15 +51,6 @@ func (o Options) now() time.Time {
 		return o.Book.Now()
 	}
 	return time.Now()
-}
-
-// describe is a job's state and the finding behind it, in a line.
-func describe(st jobhealth.Status) string {
-	s := st.State
-	if st.Says != "" {
-		s += ". " + st.Says
-	}
-	return s
 }
 
 func (o Options) version() string {
