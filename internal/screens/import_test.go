@@ -58,7 +58,7 @@ func TestImportScreen(t *testing.T) {
 		t.Fatal(empty)
 	}
 	// Where lines break depends on the width, so compare the words.
-	if g := strings.Join(strings.Fields(text(Guide(o))), " "); !strings.Contains(g, "1. Add your jobs") || !strings.Contains(g, "It never changes a") {
+	if g := strings.Join(strings.Fields(text(Guide(o))), " "); !strings.Contains(g, "① Add your jobs") || !strings.Contains(g, "It never changes a") {
 		t.Fatal(g)
 	}
 }

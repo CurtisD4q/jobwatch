@@ -81,7 +81,7 @@ func overviewJobs(o Options, rep jobhealth.Report) []mint.Section {
 	secs := []mint.Section{{Rows: rows}, {Rows: more}}
 	for _, st := range statuses {
 		if st.Confidence == "low" {
-			secs = append(secs, mint.Section{Rows: []mint.Row{mint.Label(mint.StyleCaption, "◌ read from an outside log")}})
+			secs = append(secs, mint.Section{Rows: []mint.Row{caption("◌ from an outside log")}})
 			break
 		}
 	}
@@ -117,25 +117,46 @@ func overviewToday(o Options, jobs []jobhealth.Job) []mint.Section {
 	}
 	_, bars := jobhealth.DayTimeline(jobs, now)
 	sort.SliceStable(bars, func(i, j int) bool { return bars[i].Start < bars[j].Start })
-	var starts []mint.Row
+	// Today's starts in time order, each with its job's mark from the list,
+	// so the job that needs looking at stands out here too; Enter opens it.
+	_, rep, _, _ := o.check()
+	marks := map[string]mint.Mark{}
+	for _, st := range rep.Statuses {
+		marks[st.Job] = jobMark(st)
+	}
+	var daily []jobhealth.Bar
 	for _, b := range bars {
-		if b.Period > 24*60+1 {
-			continue // weekly and longer: not "today"
+		if b.Period <= 24*60+1 { // weekly and longer: not "today"
+			daily = append(daily, b)
 		}
-		starts = append(starts, mint.Note(localStart(b.Start, now)+"  "+b.Name))
+	}
+	var starts []mint.Row
+	if len(daily) > 0 {
+		cells := make([][]string, len(daily))
+		for i, b := range daily {
+			cells[i] = []string{localStart(b.Start, now), b.Name}
+		}
+		starts = []mint.Row{mint.Table(mint.TableOpts{
+			ID:       "ov-starts",
+			Rows:     cells,
+			Columns:  []mint.Column{{Dim: true}, {}},
+			Mark:     func(i int, _ []string) mint.Mark { return marks[daily[i].Name] },
+			OnSelect: func(ctx *mint.Ctx, i int, _ []string) { ctx.Push(Evidence(o, daily[i].Name)) },
+		})}
 	}
 	var secs []mint.Section
 	if len(running) > 0 {
 		secs = append(secs, mint.Section{Name: "Running", Rows: running})
 	}
 	if len(starts) == 0 {
-		starts = []mint.Row{mint.Note("No daily job has enough runs yet.")}
+		starts = []mint.Row{caption("No daily job has enough runs yet.")}
 	}
 	secs = append(secs, mint.Section{Name: "Usual starts", Rows: starts})
 	secs = append(secs, mint.Section{Rows: []mint.Row{
-		mint.Action(mint.ActionOpts{ID: "ov-day", Label: "Day", Get: func() string { return "⏎" },
+		mint.Spacer(),
+		mint.Action(mint.ActionOpts{ID: "ov-day", Label: "◷ Day", Get: func() string { return "⏎" },
 			OnActivate: func(ctx *mint.Ctx) { ctx.Push(Day(o)) }}),
-		mint.Action(mint.ActionOpts{ID: "ov-respace", Label: "Respace", Get: func() string { return "⏎" },
+		mint.Action(mint.ActionOpts{ID: "ov-respace", Label: "⇄ Respace", Get: func() string { return "⏎" },
 			OnActivate: func(ctx *mint.Ctx) { ctx.Push(Respace(o)) }}),
 	}})
 	return secs
@@ -178,7 +199,7 @@ func overviewCheck(o Options) []mint.Section {
 			OnActivate: func(ctx *mint.Ctx) { ctx.Push(Alerts(o)) }}))
 	}
 	if len(recent) == 0 {
-		recent = []mint.Row{mint.Note("No alerts yet.")}
+		recent = []mint.Row{caption("✓ No alerts yet.")}
 	}
 	recent = append(recent, mint.Action(mint.ActionOpts{ID: "ov-alerts", Label: "All alerts", Get: func() string { return "⏎" },
 		OnActivate: func(ctx *mint.Ctx) { ctx.Push(Alerts(o)) }}))

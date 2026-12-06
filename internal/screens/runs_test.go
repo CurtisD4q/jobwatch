@@ -43,7 +43,7 @@ func TestEvidenceShowsRuns(t *testing.T) {
 		loom.HandleArgs(b, append([]string{loom.RecordFlag, "nightly", "--"}, argv...))
 	}
 	frame := text(Evidence(Options{Book: b}, "nightly"))
-	for _, w := range []string{"Runs", "Lengths, oldest to newest:", "failed (exit 1)", "done"} {
+	for _, w := range []string{"Runs", "Length of each run, oldest to newest", "failed (exit 1)", "done"} {
 		if !strings.Contains(frame, w) {
 			t.Errorf("lacks %q:\n%s", w, frame)
 		}
@@ -68,7 +68,7 @@ func TestEvidenceSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	frame = text(Evidence(Options{Book: b}, "nightly"))
-	if !strings.Contains(frame, "problem (muted)") || !strings.Contains(frame, "muted") {
+	if !strings.Contains(frame, "problem · muted") {
 		t.Fatalf("not shown as muted:\n%s", frame)
 	}
 }

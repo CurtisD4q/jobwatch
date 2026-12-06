@@ -75,13 +75,18 @@ func BackgroundCheck(o Options) *mint.Screen {
 			mint.Action(mint.ActionOpts{ID: "notify", Label: "Desktop notifications", Get: func() string { return notify },
 				OnActivate: func(ctx *mint.Ctx) { setModes(ctx, o, cs.Shadow, !cs.Notify) }}),
 		}
-		var about []mint.Row
-		about = append(about, wrapped("Shadow mode writes what the check would send, and sends nothing. Use it to try jobwatch on real jobs: compare what it would have sent with what happened, then switch to sending.", "")...)
-		about = append(about, wrapped("Alerts are written to "+jw.AlertsPath(o.jwOpts())+" with the time, and printed, so cron mails them and a timer puts them in the journal.", "")...)
-		about = append(about,
-			mint.Action(mint.ActionOpts{ID: "alerts", Label: "Alerts", Get: func() string { return "sent and shadow" },
-				OnActivate: func(ctx *mint.Ctx) { ctx.Push(Alerts(o)) }}))
-		s.Sections = []mint.Section{{Rows: rows}, {Rows: about}}
+		// The settings first; then, apart and muted, what the modes mean and
+		// where the alerts go, each under its own heading.
+		shadow := []mint.Row{
+			caption("Writes what the check would send, and sends nothing. Use it to try jobwatch on real jobs: compare what it would have sent with what happened, then switch to sending."),
+		}
+		where := []mint.Row{
+			caption("Written to " + jw.AlertsPath(o.jwOpts()) + " with the time, and printed, so cron mails them and a timer puts them in the journal."),
+			mint.Spacer(),
+			mint.Action(mint.ActionOpts{ID: "alerts", Label: "! Alerts", Get: func() string { return "sent and shadow" },
+				OnActivate: func(ctx *mint.Ctx) { ctx.Push(Alerts(o)) }}),
+		}
+		s.Sections = []mint.Section{{Rows: rows}, {Name: "◌ Shadow mode", Rows: shadow}, {Name: "✉ Where alerts go", Rows: where}}
 	}
 	return o.withKeys(scr)
 }

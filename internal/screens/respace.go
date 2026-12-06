@@ -76,7 +76,7 @@ func Respace(o Options) *mint.Screen {
 			moves = []mint.Row{mint.Note("No move reduces the overlap.")}
 		}
 		about := append(wrapped("Overlap now: "+plan.Before+". After the moves: "+plan.After+".", ""), wrapped(plan.Effect, "")...)
-		about = append(about, wrapped("Nothing is changed. Copy a line and replace the old one with crontab -e, or move the timer by hand.", "")...)
+		about = append(about, mint.Spacer(), caption("Nothing is changed. Copy a line and replace the old one with crontab -e, or move the timer by hand."))
 		s.Sections = []mint.Section{{Rows: top}, {Name: "Suggested moves", Rows: moves}, {Name: "Effect", Rows: about}}
 	}
 	return o.withKeys(scr)

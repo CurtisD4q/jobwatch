@@ -22,7 +22,7 @@ func (e tabExec) Run(_ context.Context, p action.Pipeline) action.Result {
 func TestAddJobsListsTheCrontab(t *testing.T) {
 	b := &loom.Book{Dir: t.TempDir(), Exec: tabExec{tab: "MAILTO=me\n30 2 * * * restic backup /data\n15 3 * * * /bin/sync.sh > /tmp/log\n45 5 * * * /usr/local/bin/jobwatch --loom-record photos -- rsync -a /p /q\n"}}
 	frame := text(AddJobs(Options{Book: b, Program: "/usr/local/bin/jobwatch"}))
-	for _, w := range []string{"Your crontab", "30 2 * * *  restic backup /data", "not recorded", "needs the shell", "45 5 * * *  rsync -a /p /q", "recorded as photos"} {
+	for _, w := range []string{"Your crontab", "30 2 * * *", "restic backup /data", "not recorded", "needs the shell", "45 5 * * *", "rsync -a /p /q", "recorded as photos"} {
 		if !strings.Contains(frame, w) {
 			t.Errorf("lacks %q:\n%s", w, frame)
 		}

@@ -112,26 +112,64 @@ func runRows(o Options, name string) []mint.Row {
 	}
 	var rows []mint.Row
 	if len(lens) >= 2 {
-		rows = append(rows, mint.Note("Lengths, oldest to newest:"), mint.Note(fmt.Sprintf("%s  %s to %s", sparkline(lens), length(lo), length(hi))))
+		rows = append(rows, caption("Length of each run, oldest to newest"),
+			mint.Note(fmt.Sprintf("%s  %s – %s", sparkline(lens), length(lo), length(hi))))
 		rows = append(rows, mint.Action(mint.ActionOpts{ID: "chart", Label: "Chart the lengths", Hint: "as a line",
 			OnActivate: func(ctx *mint.Ctx) { ctx.Push(LengthChart(o, name)) }}))
+		rows = append(rows, mint.Spacer())
 	}
 	shown := runs
 	if len(shown) > 12 {
 		shown = shown[:12]
 	}
-	for i, r := range shown {
-		r := r
-		label := r.Start.Local().Format("Mon 2 Jan 15:04") + "  " + length(r.Duration())
-		if s := size(r.Bytes); s != "" {
-			label += "  " + s
-		}
-		res := result(r)
-		rows = append(rows, mint.Action(mint.ActionOpts{ID: fmt.Sprintf("run-%d", i), Label: label, Alert: res != "done" && res != "running" && res != "skipped",
-			Get:        func() string { return res },
-			OnActivate: func(ctx *mint.Ctx) { ctx.Message(r.Start.Local().Format("Mon 2 Jan 15:04"), runDetail(r)) }}))
+	// Each run is a row: its mark, when, how long, that length as a rule
+	// to scale with the longest shown, its size and how it went. Enter
+	// opens what it ran and the end of what it printed.
+	longest := 0.0
+	for _, r := range shown {
+		longest = math.Max(longest, r.Duration().Seconds())
 	}
+	// On a narrow screen (a phone) the rule and the size give way, so
+	// when, how long and how it went are never cut off.
+	narrow := termCols() < 80
+	cells := make([][]string, len(shown))
+	for i, r := range shown {
+		if narrow {
+			cells[i] = []string{r.Start.Local().Format("2 Jan 15:04"), length(r.Duration()), result(r)}
+			continue
+		}
+		cells[i] = []string{r.Start.Local().Format("Mon 2 Jan 15:04"), length(r.Duration()),
+			runBar(r.Duration().Seconds(), longest, 12), size(r.Bytes), result(r)}
+	}
+	cols := []mint.Column{{}, {Right: true}, {Dim: true}, {Dim: true, Right: true}, {Dim: true}}
+	if narrow {
+		cols = []mint.Column{{}, {Right: true}, {Dim: true}}
+	}
+	rows = append(rows, mint.Table(mint.TableOpts{
+		ID:      "runs",
+		Rows:    cells,
+		Columns: cols,
+		Mark:    func(i int, _ []string) mint.Mark { return runMark(shown[i]) },
+		OnSelect: func(ctx *mint.Ctx, i int, _ []string) {
+			r := shown[i]
+			ctx.Message(r.Start.Local().Format("Mon 2 Jan 15:04"), runDetail(r))
+		},
+	}))
 	return rows
+}
+
+// runMark is a run's mark: ✓ done, ✕ failed or lost, ● still running, ○
+// skipped.
+func runMark(r loom.Run) mint.Mark {
+	switch res := result(r); {
+	case res == "done":
+		return mint.Mark{Glyph: "✓", Kind: mint.BadgeOK}
+	case res == "running":
+		return mint.Mark{Glyph: "●", Kind: mint.BadgeInfo}
+	case res == "skipped":
+		return mint.Mark{Glyph: "○", Kind: mint.BadgeIdle}
+	}
+	return mint.Mark{Glyph: "✕", Kind: mint.BadgeError}
 }
 
 // runDetail is one run in full: how it went, each step's command and exit,

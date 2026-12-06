@@ -41,16 +41,21 @@ func Day(o Options) *mint.Screen {
 				return strings.Repeat(" ", indent) + draw(width)
 			})
 		}
-		rows := []mint.Row{fitted(mint.Note(""), dayAxis)}
+		rows := []mint.Row{fitted(caption(""), dayAxis)}
 		for _, b := range bars {
 			b := b
 			label := b.Name
 			if b.LowConfidence {
 				label += " · low confidence"
 			}
+			usual := localStart(b.Start, now)
+			if b.Usual > b.Start {
+				usual += " · " + spanText(b.Usual-b.Start)
+			}
 			rows = append(rows, mint.Action(mint.ActionOpts{
 				ID:    "jd-" + b.Name,
 				Label: pivot(label, dayNameWidth),
+				Get:   func() string { return usual },
 				// The row is the name, and the bar is the line under it,
 				// where it can be as wide as the terminal.
 				OnActivate: func(ctx *mint.Ctx) {
@@ -69,7 +74,7 @@ func Day(o Options) *mint.Screen {
 			rows = append(rows, mint.Note("No job has enough runs to draw."))
 		}
 		rows = append(rows, mint.Spacer())
-		rows = append(rows, wrapped("█ usual run   ▓ slow runs   ─ gap before the next job   ┆ where the next job starts", "")...)
+		rows = append(rows, caption("█ usual run   ▓ slow runs   ─ gap before the next job   ┆ where the next job starts"))
 		s.Sections = []mint.Section{{Rows: rows}}
 	}
 	return o.withKeys(scr)
@@ -130,6 +135,11 @@ func drawBar(b jobhealth.Bar, width int) string {
 	bar := make([]rune, width)
 	for i := range bar {
 		bar[i] = ' '
+	}
+	// A faint dot every three hours, so where a run sits in the day can be
+	// read along the line, not only from the hours at the top.
+	for h := 3; h < 24; h += 3 {
+		bar[h*width/24] = '·'
 	}
 	// Painted in order of importance, so a mark that lands in the same
 	// column as the run it interrupts is still seen: the gap first, then
