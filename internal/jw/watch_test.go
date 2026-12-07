@@ -160,7 +160,7 @@ func TestWatchesJoinTheReportAndTheCheck(t *testing.T) {
 	if code := Main([]string{"watch", "plugin", "crit", "--name", "pool"}, o); code != 0 {
 		t.Fatal(buf.String())
 	}
-	if code := Main([]string{"watch", "plugin", "fine"}, o); code != 0 {
+	if code := Main([]string{"watch", "plugin", "fine", "--name", "fine"}, o); code != 0 {
 		t.Fatal(buf.String())
 	}
 	if code := Main([]string{"watch", "nonsense", "x"}, o); code != 1 {
