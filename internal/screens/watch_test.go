@@ -8,13 +8,14 @@ import (
 
 	"github.com/CurtisD4q/jobwatch/internal/jw"
 	loom "github.com/CurtisD4q/min-loom"
-	"github.com/CurtisD4q/min-tools/run"
 )
 
 // A watch is listed on the Watch page with what it saw, counts on the
 // overview as a job does, and its own page says what it saw.
 func TestWatchPage(t *testing.T) {
-	o := Options{Book: &loom.Book{Dir: t.TempDir(), Exec: run.Local{}}}
+	// Nothing of the machine the test runs on: no timers, and an empty home.
+	t.Setenv("HOME", t.TempDir())
+	o := Options{Book: &loom.Book{Dir: t.TempDir(), Exec: timersExec{}}}
 	empty := text(Watches(o))
 	for _, w := range []string{"Nothing is watched yet", "A folder, repository or drive", "Snapper", "Déjà Dup", "ZFS snapshots", "Btrfs snapshots", "A monitoring plugin"} {
 		if !strings.Contains(empty, w) {
