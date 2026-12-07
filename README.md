@@ -135,7 +135,8 @@ jobwatch schedule SPEC --on          run the check on a schedule (--undo turns i
 jobwatch report | forecast | timeline [--json]
 jobwatch import journal --unit UNIT [--user]   read history jobwatch did not record
 jobwatch follow --unit UNIT [--user]           read a timer's service on every check
-jobwatch follow --cron COMMAND --name JOB      the same for a line of /etc/crontab or /etc/cron.d
+jobwatch follow --cron COMMAND --name JOB      the same for a line of /etc/crontab, /etc/cron.d or another account's crontab
+jobwatch follow --anacron cron.daily           an anacron job: when it ran, and how it ended
 jobwatch follow | unfollow JOB                 list them, or stop following one
 jobwatch watch KIND [TARGET] [--max-age 26h]   look at a place or a tool on every check
 jobwatch watch [--now] | unwatch NAME          list the watches (or the kinds), or stop one
@@ -218,7 +219,7 @@ Found on `main` at commit `7f594c8`.
 - Disk images: imaging from a USB stick happens with the system off, so jobwatch can only read the images afterwards, when their drive is attached and a check runs. The ddrescue reader was run against a real map (ddrescue 1.27); Clonezilla images are read from the layout its documentation gives, not from a real image. Nothing verifies that an image can be restored.
 - Configuration: whether commits are pushed is what this machine last heard from the remote; jobwatch does not fetch. `/etc/.git` belongs to root, so an etckeeper watch needs the check run as root. The `git` and `etckeeper` watches were run with real git; `yadm` and `chezmoi` are tested from saved output. Nix and Home Manager generations have no watch of their own: use a `command` watch.
 - Watches: listing Btrfs and LVM snapshots needs root, and a watch that cannot look says so. A folder is searched 4 folders deep and 50,000 entries at most for its newest file. ZFS, Btrfs and LVM are read from saved output in the tests, not from real pools.
-- Followed jobs: reading the system's journal needs the `systemd-journal` group or root. Without it a timer still gives its last run, which systemd tells anyone, and a system cron line gives nothing and says so. A system cron line gives start times only, so it shows a missed run and not a failed one. The programs in `/etc/cron.daily` and the other folders are not followed one by one, a line that hands them to anacron is not followed at all, and other accounts' crontabs are not read.
+- Followed jobs: reading the system's journal needs the `systemd-journal` group or root. Without it a timer still gives its last run, which systemd tells anyone, and a system cron line gives nothing and says so. A system cron line gives start times only, so it shows a missed run and not a failed one. Linux keeps no record of each program in `/etc/cron.daily` and the other folders, only of the folder: an anacron job (`/etc/anacrontab`, as most systems run those folders) says when it ran and whether it ended well, and a cron line says only when it started. A program in a folder that jobwatch knows (Snapper, etckeeper, sanoid, Timeshift, zfs-auto-snapshot) is suggested as a watch of what it makes. Other accounts' crontabs are listed when jobwatch runs as root.
 - rsync and rclone: failed runs can count as successful. An rclone log with progress reports can turn one run into several, and an rsync run that stops early can be given the wrong length.
 - Cron logs: lines are not filtered by job. ISO timestamps and `CROND` lines are not read.
 - Respace misses overlaps across midnight, and can get the usual start wrong for a job that starts around midnight.

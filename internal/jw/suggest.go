@@ -63,21 +63,22 @@ func Suggest(o Options) []Suggestion {
 	have := map[string]bool{}
 	followed, _ := LoadFollowed(o)
 	for _, f := range followed {
-		have["follow:"+fmt.Sprint(f.User)+f.Unit+f.Command] = true
+		have["follow:"+fmt.Sprint(f.User)+f.Unit+f.Command+f.Job] = true
 	}
 	watches, _ := LoadWatches(o)
 	for _, w := range watches {
 		have["watch:"+w.Kind+":"+w.Target] = true
+		have["name:"+w.Name] = true
 	}
 	follow := func(what, why string, f Followed) {
-		if key := "follow:" + fmt.Sprint(f.User) + f.Unit + f.Command; !have[key] {
+		if key := "follow:" + fmt.Sprint(f.User) + f.Unit + f.Command + f.Job; !have[key] {
 			have[key] = true
 			out = append(out, Suggestion{What: what, Why: why, Follow: &f})
 		}
 	}
 	watch := func(what, why string, w Watch) {
-		if key := "watch:" + w.Kind + ":" + w.Target; !have[key] {
-			have[key] = true
+		if key := "watch:" + w.Kind + ":" + w.Target; !have[key] && !have["name:"+w.Name] {
+			have[key], have["name:"+w.Name] = true, true
 			out = append(out, Suggestion{What: what, Why: why, Watch: &w})
 		}
 	}
@@ -106,8 +107,19 @@ func Suggest(o Options) []Suggestion {
 			}
 		}
 	}
-	// System cron lines that start one.
+	// System cron lines and anacron jobs that start one, and the folders
+	// of programs that hold one.
 	for _, l := range SystemCron(o) {
+		for _, script := range l.Scripts {
+			if tool := scriptTool(script); tool != "" {
+				w := scriptWatch[tool]
+				watch("What "+script+" in "+l.Folder()+" makes", "a program in a cron folder, which Linux does not log on its own", w)
+			}
+		}
+		if l.Job != "" && len(KnownScripts(l.Scripts)) > 0 {
+			follow("Anacron's "+l.Job+" job", "it runs "+strings.Join(KnownScripts(l.Scripts), ", ")+"; anacron says how each run ended", Followed{Name: strings.ReplaceAll(l.Job, ".", "-"), Kind: "anacron", Job: l.Job})
+			continue
+		}
 		if w := backupWord(l.Command); w != "" && !l.Anacron && len(l.Scripts) == 0 {
 			name := w
 			if strings.HasPrefix(l.Schedule, "@reboot") {
@@ -262,4 +274,36 @@ func suggestCmd(args []string, o Options) int {
 		fmt.Fprintf(o.out(), "\n%s suggest --add adds them all. Nothing on the machine is changed either way.\n", o.name())
 	}
 	return code
+}
+
+// scriptWatch is the watch that looks at what a program in a cron folder
+// makes, for the programs jobwatch knows.
+var scriptWatch = map[string]Watch{
+	"snapper":           {Name: "snapper-root", Kind: "snapper"},
+	"etckeeper":         {Name: "etckeeper", Kind: "etckeeper"},
+	"zfs-auto-snapshot": {Name: "zfs", Kind: "zfs"},
+	"sanoid":            {Name: "sanoid", Kind: "plugin", Target: "sanoid --monitor-snapshots"},
+	"timeshift":         {Name: "timeshift", Kind: "timeshift"},
+}
+
+// scriptTool is the known tool a cron folder's program is, or "".
+func scriptTool(script string) string {
+	for tool := range scriptWatch {
+		if strings.HasPrefix(script, tool) || strings.HasPrefix(script, "0"+tool) {
+			return tool
+		}
+	}
+	return ""
+}
+
+// KnownScripts are the programs among scripts whose results Watch can
+// look at on their own.
+func KnownScripts(scripts []string) []string {
+	var out []string
+	for _, s := range scripts {
+		if scriptTool(s) != "" {
+			out = append(out, s)
+		}
+	}
+	return out
 }

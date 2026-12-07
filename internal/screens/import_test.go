@@ -97,11 +97,14 @@ func TestFollowedShowsOnTheScreens(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(etc, "crontab"), []byte("25 6 * * * root test -x /usr/sbin/anacron || run-parts /etc/cron.daily\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.WriteFile(filepath.Join(etc, "anacrontab"), []byte("1\t5\tcron.daily\trun-parts --report /etc/cron.daily\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := jw.Follow(o.jwOpts(), jw.Followed{Name: "timeshift", Kind: "cron", As: "root", Command: "timeshift --check --scripted"}); err != nil {
 		t.Fatal(err)
 	}
 	frame = text(AddJobs(o))
-	for _, w := range []string{"System cron", "timeshift --check --scripted", "followed as timeshift", "handed to anacron"} {
+	for _, w := range []string{"System cron", "timeshift --check --scripted", "followed as timeshift", "handed to anacron", "every day", "anacron's cron.daily"} {
 		if !strings.Contains(frame, w) {
 			t.Errorf("lacks %q:\n%s", w, frame)
 		}

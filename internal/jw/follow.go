@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -30,8 +31,9 @@ import (
 type Followed struct {
 	// Name is the job's name in jobwatch.
 	Name string `json:"name"`
-	// Kind is "timer" for a systemd service or "cron" for a line of the
-	// system's cron files.
+	// Kind is "timer" for a systemd service, "cron" for a line of the
+	// system's cron files or another account's crontab, or "anacron" for
+	// a job of /etc/anacrontab.
 	Kind string `json:"kind"`
 	// Unit is the service, such as snapper-timeline.service (timer).
 	Unit string `json:"unit,omitempty"`
@@ -41,6 +43,8 @@ type Followed struct {
 	As string `json:"as,omitempty"`
 	// Command is the line's command, as cron logs it (cron).
 	Command string `json:"command,omitempty"`
+	// Job is anacron's name for a job, such as cron.daily (anacron).
+	Job string `json:"job,omitempty"`
 }
 
 func followedPath(o Options) string { return filepath.Join(o.book().Dir, "followed.json") }
@@ -105,8 +109,16 @@ func Follow(o Options, f Followed) (int, error) {
 		if f.Command == "" || f.Name == "" {
 			return 0, errors.New("a cron line to follow needs its command and a name")
 		}
+	case "anacron":
+		f.Job = strings.TrimSpace(f.Job)
+		if f.Job == "" {
+			return 0, errors.New("give the anacron job to follow, such as cron.daily")
+		}
+		if f.Name == "" {
+			f.Name = strings.ReplaceAll(f.Job, ".", "-")
+		}
 	default:
-		return 0, errors.New("follow a timer or a cron line")
+		return 0, errors.New("follow a timer, a cron line or an anacron job")
 	}
 	fs, err := LoadFollowed(o)
 	if err != nil {
@@ -172,9 +184,12 @@ func Refresh(o Options) []string {
 func refreshOne(o Options, f Followed) (int, error) {
 	var runs []loom.Run
 	var err error
-	if f.Kind == "cron" {
+	switch f.Kind {
+	case "cron":
 		runs, err = readCronJournal(o, f)
-	} else {
+	case "anacron":
+		runs, err = readAnacronJournal(o, f)
+	default:
 		runs, err = readTimer(o, f)
 	}
 	if len(runs) == 0 {
@@ -468,6 +483,69 @@ func readCronJournal(o Options, f Followed) ([]loom.Run, error) {
 	return runs, nil
 }
 
+// readAnacronJournal reads a job's runs from anacron's own lines in the
+// journal: when it started it, and how it ended.
+func readAnacronJournal(o Options, f Followed) ([]loom.Run, error) {
+	argv := []string{"journalctl", "--since=" + journalSince(""), "--no-pager", "-o", "json", "-t", "anacron"}
+	r := o.book().Exec.Run(context.Background(), action.Pipeline{{Argv: argv, Timeout: 30 * time.Second}})
+	if r.Err != nil {
+		return nil, r.Err
+	}
+	runs := ParseAnacronJournal(string(r.Stdout), f)
+	if len(runs) == 0 && journalHidden(r.Stderr) {
+		return nil, errors.New(journalNeeds)
+	}
+	return runs, nil
+}
+
+// ParseAnacronJournal reads anacron's lines about one job (journalctl -o
+// json), worded as anacron 2.3 words them: "Job `cron.daily' started",
+// then "Job `cron.daily' terminated", "... terminated (exit status: 1)",
+// "... terminated due to signal 9" or "... terminated abnormally", each
+// perhaps followed by " (mailing output)".
+func ParseAnacronJournal(text string, f Followed) []loom.Run {
+	started := "Job `" + f.Job + "' started"
+	ended := "Job `" + f.Job + "' terminated"
+	var runs []loom.Run
+	open := -1
+	for _, line := range strings.Split(text, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || line[0] != '{' {
+			continue
+		}
+		var e map[string]any
+		if json.Unmarshal([]byte(line), &e) != nil {
+			continue
+		}
+		msg, _ := e["MESSAGE"].(string)
+		ts, _ := e["__REALTIME_TIMESTAMP"].(string)
+		usec, err := strconv.ParseInt(ts, 10, 64)
+		if err != nil {
+			continue
+		}
+		when := time.UnixMicro(usec).UTC()
+		switch {
+		case strings.HasPrefix(msg, started):
+			runs = append(runs, loom.Run{Recipe: f.Name, Start: when, OK: true, By: "import", Confidence: "low"})
+			open = len(runs) - 1
+		case strings.HasPrefix(msg, ended) && open >= 0:
+			r := &runs[open]
+			r.End = when
+			r.Elapsed = when.Sub(r.Start).Seconds()
+			rest := strings.TrimPrefix(msg, ended)
+			r.OK = !strings.Contains(rest, "exit status") && !strings.Contains(rest, "signal") && !strings.Contains(rest, "abnormally")
+			if m := anacronExit.FindStringSubmatch(rest); m != nil {
+				code, _ := strconv.Atoi(m[1])
+				r.Steps = []loom.StepResult{{Label: "Run", Command: f.Job, Exit: code}}
+			}
+			open = -1
+		}
+	}
+	return runs
+}
+
+var anacronExit = regexp.MustCompile(`exit status: (\d+)`)
+
 // ParseCronJournal picks the followed line's starts out of cron's journal
 // lines (journalctl -o json).
 func ParseCronJournal(text string, f Followed) []loom.Run {
@@ -541,7 +619,14 @@ type SystemCronLine struct {
 	// is installed: cron starting the line then says nothing about
 	// whether the folder's programs ran.
 	Anacron bool
+	// Job is set for a job of /etc/anacrontab: anacron's name for it, such
+	// as cron.daily. Anacron says when such a job starts and how it ends.
+	Job string
 }
+
+// Folder is the folder of programs the line runs, such as
+// /etc/cron.daily, or "".
+func (l SystemCronLine) Folder() string { return runPartsDir(l.Command) }
 
 func (o Options) etc() string {
 	if o.Etc != "" {
@@ -567,6 +652,11 @@ func SystemCron(o Options) []SystemCronLine {
 		}
 	}
 	var out []SystemCronLine
+	folder := func(l *SystemCronLine) {
+		if dir := runPartsDir(l.Command); dir != "" {
+			l.Scripts = scriptsIn(filepath.Join(etc, strings.TrimPrefix(dir, "/etc/")))
+		}
+	}
 	for _, file := range files {
 		b, err := os.ReadFile(file)
 		if err != nil {
@@ -574,25 +664,121 @@ func SystemCron(o Options) []SystemCronLine {
 		}
 		shown := "/etc" + strings.TrimPrefix(file, etc)
 		for _, line := range strings.Split(string(b), "\n") {
-			l, ok := parseSystemCronLine(line)
+			l, ok := parseCronLine(line, true)
 			if !ok {
 				continue
 			}
 			l.File = shown
 			l.Anacron = strings.Contains(l.Command, "anacron")
-			if dir := runPartsDir(l.Command); dir != "" {
-				l.Scripts = scriptsIn(filepath.Join(etc, strings.TrimPrefix(dir, "/etc/")))
-			}
+			folder(&l)
 			out = append(out, l)
+		}
+	}
+	// The jobs anacron runs: cron.daily and the like on most systems,
+	// with what each ran written down when it ends.
+	if b, err := os.ReadFile(filepath.Join(etc, "anacrontab")); err == nil {
+		for _, line := range strings.Split(string(b), "\n") {
+			if l, ok := parseAnacronLine(line); ok {
+				folder(&l)
+				out = append(out, l)
+			}
+		}
+	}
+	// Other accounts' crontabs, where this account may read them.
+	for _, dir := range spoolDirs(o) {
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			continue
+		}
+		for _, e := range entries {
+			who := e.Name()
+			if e.IsDir() || strings.HasPrefix(who, ".") || strings.HasPrefix(who, "#") || who == currentUser() {
+				continue
+			}
+			b, err := os.ReadFile(filepath.Join(dir, who))
+			if err != nil {
+				continue
+			}
+			shown := "/var/spool" + strings.TrimPrefix(filepath.Join(dir, who), o.spool())
+			for _, line := range strings.Split(string(b), "\n") {
+				l, ok := parseCronLine(line, false)
+				if !ok {
+					continue
+				}
+				l.File, l.As = shown, who
+				folder(&l)
+				out = append(out, l)
+			}
 		}
 	}
 	return out
 }
 
-// parseSystemCronLine reads "m h dom mon dow user command" or
-// "@daily user command". A comment, a blank line and a setting (NAME=value)
-// are not job lines.
-func parseSystemCronLine(line string) (SystemCronLine, bool) {
+// spoolDirs are where cron keeps each account's crontab: Debian and
+// Ubuntu, then Fedora, RHEL and Arch (cronie), then openSUSE.
+func spoolDirs(o Options) []string {
+	s := o.spool()
+	return []string{filepath.Join(s, "cron", "crontabs"), filepath.Join(s, "cron", "tabs"), filepath.Join(s, "cron")}
+}
+
+// OtherCrontabsHidden reports whether other accounts have crontabs this
+// account may not read: they belong to root.
+func OtherCrontabsHidden(o Options) bool {
+	for _, dir := range spoolDirs(o) {
+		if _, err := os.ReadDir(dir); err != nil && os.IsPermission(err) {
+			return true
+		}
+	}
+	return false
+}
+
+func currentUser() string {
+	if u := os.Getenv("USER"); u != "" {
+		return u
+	}
+	if u := os.Getenv("LOGNAME"); u != "" {
+		return u
+	}
+	return ""
+}
+
+// parseAnacronLine reads a job of /etc/anacrontab: "period delay name
+// command", the period in days or @monthly. A setting is not a job.
+func parseAnacronLine(line string) (SystemCronLine, bool) {
+	line = strings.TrimSpace(line)
+	f := strings.Fields(line)
+	if len(f) < 4 || line[0] == '#' || strings.Contains(f[0], "=") {
+		return SystemCronLine{}, false
+	}
+	every := ""
+	switch {
+	case f[0] == "@monthly":
+		every = "every month"
+	case f[0] == "@weekly":
+		every = "every week"
+	case f[0] == "@daily" || f[0] == "1":
+		every = "every day"
+	case f[0] == "7":
+		every = "every week"
+	default:
+		if _, err := strconv.Atoi(f[0]); err != nil {
+			return SystemCronLine{}, false
+		}
+		every = "every " + f[0] + " days"
+	}
+	rest := line
+	for i := 0; i < 3; i++ {
+		rest = strings.TrimLeft(rest, " \t")
+		rest = rest[len(f[i]):]
+	}
+	return SystemCronLine{File: "/etc/anacrontab", Schedule: every, As: "root", Command: strings.TrimSpace(rest), Job: f[2]}, true
+}
+
+// parseCronLine reads "m h dom mon dow user command" or "@daily user
+// command" (withUser, the system's files), or the same without the user
+// (an account's own crontab). A comment, a blank line and a setting
+// (NAME=value) are not job lines.
+func parseCronLine(line string, withUser bool) (SystemCronLine, bool) {
 	line = strings.TrimSpace(line)
 	if line == "" || line[0] == '#' {
 		return SystemCronLine{}, false
@@ -604,16 +790,24 @@ func parseSystemCronLine(line string) (SystemCronLine, bool) {
 	} else if c := line[0]; !(c >= '0' && c <= '9') && c != '*' {
 		return SystemCronLine{}, false // a setting, such as PATH=...
 	}
-	if len(f) < n+2 {
+	user := 0
+	if withUser {
+		user = 1
+	}
+	if len(f) < n+user+1 {
 		return SystemCronLine{}, false
 	}
 	// The command is the rest of the line as written, spacing kept.
 	rest := line
-	for i := 0; i < n+1; i++ {
+	for i := 0; i < n+user; i++ {
 		rest = strings.TrimLeft(rest, " \t")
 		rest = rest[len(f[i]):]
 	}
-	return SystemCronLine{Schedule: strings.Join(f[:n], " "), As: f[n], Command: strings.TrimSpace(rest)}, true
+	l := SystemCronLine{Schedule: strings.Join(f[:n], " "), Command: strings.TrimSpace(rest)}
+	if withUser {
+		l.As = f[n]
+	}
+	return l, true
 }
 
 // runPartsDir is the /etc folder a command hands to run-parts, or "".
@@ -655,13 +849,14 @@ func follow(args []string, o Options) int {
 	user := fs.Bool("user", false, "")
 	cron := fs.String("cron", "", "")
 	as := fs.String("as", "", "")
+	anacron := fs.String("anacron", "", "")
 	name := fs.String("name", "", "")
 	words, err := parse(fs, args)
-	if err != nil || len(words) > 0 || (*unit != "" && *cron != "") {
+	if err != nil || len(words) > 0 || (*unit != "" && *cron != "") || (*anacron != "" && (*unit != "" || *cron != "")) {
 		fmt.Fprintln(o.err(), usage(o.name()))
 		return 2
 	}
-	if *unit == "" && *cron == "" {
+	if *unit == "" && *cron == "" && *anacron == "" {
 		list, err := LoadFollowed(o)
 		if err != nil {
 			fmt.Fprintln(o.err(), err)
@@ -672,8 +867,14 @@ func follow(args []string, o Options) int {
 		}
 		for _, f := range list {
 			what := f.Unit
-			if f.Kind == "cron" {
+			switch f.Kind {
+			case "cron":
 				what = "cron: " + f.Command
+				if f.As != "" {
+					what += " (as " + f.As + ")"
+				}
+			case "anacron":
+				what = "anacron: " + f.Job
 			}
 			fmt.Fprintf(o.out(), "%s  %s\n", f.Name, what)
 		}
@@ -682,6 +883,9 @@ func follow(args []string, o Options) int {
 	f := Followed{Name: *name, Kind: "timer", Unit: *unit, User: *user}
 	if *cron != "" {
 		f = Followed{Name: *name, Kind: "cron", Command: *cron, As: *as}
+	}
+	if *anacron != "" {
+		f = Followed{Name: *name, Kind: "anacron", Job: *anacron}
 	}
 	n, err := Follow(o, f)
 	var nr NotRead
