@@ -56,6 +56,9 @@ type WatchResult struct {
 	// is wrong.
 	Facts    []string       `json:"facts,omitempty"`
 	Findings []WatchFinding `json:"findings,omitempty"`
+	// wantAge is how old the newest may be by the tool's own schedule,
+	// used when the watch names no age.
+	wantAge time.Duration
 }
 
 // What a watch's findings are about.
@@ -260,11 +263,14 @@ func Look(o Options, w Watch) WatchResult {
 // judgeAge says whether the newest thing seen is older than the watch
 // allows: a warning past the age, a problem past twice it.
 func judgeAge(o Options, w Watch, r *WatchResult) {
-	if w.MaxAge == "" {
-		return
+	max := r.wantAge
+	if w.MaxAge != "" {
+		var err error
+		if max, err = ParseAge(w.MaxAge); err != nil {
+			return
+		}
 	}
-	max, err := ParseAge(w.MaxAge)
-	if err != nil {
+	if max <= 0 {
 		return
 	}
 	for _, f := range r.Findings {
@@ -372,7 +378,7 @@ func WithWatches(o Options, rep jobhealth.Report) jobhealth.Report {
 // printed. An error says, in plain words, why it could not be run or
 // what it said when it failed.
 func runProbe(o Options, argv ...string) (string, error) {
-	r := o.book().Exec.Run(context.Background(), action.Pipeline{{Argv: argv, Timeout: 60 * time.Second}})
+	r := o.book().Exec.Run(context.Background(), action.Pipeline{{Argv: argv, Timeout: 60 * time.Second, Env: toolEnv()}})
 	if r.Err != nil {
 		return "", fmt.Errorf("%s could not be run: %v", argv[0], r.Err)
 	}
@@ -390,6 +396,24 @@ func runProbe(o Options, argv ...string) (string, error) {
 		return string(r.Stdout), fmt.Errorf("%s: %s", argv[0], msg)
 	}
 	return string(r.Stdout), nil
+}
+
+// toolEnv is the part of jobwatch's own environment a backup tool is set
+// up through: where its repository is and how it gets its password, the
+// cloud it stores to, and the desktop session its settings are in.
+// Commands otherwise start with a small fixed environment.
+func toolEnv() []string {
+	var out []string
+	for _, kv := range os.Environ() {
+		name, _, _ := strings.Cut(kv, "=")
+		for _, p := range []string{"RESTIC_", "BORG_", "KOPIA_", "RCLONE_", "AWS_", "B2_", "AZURE_", "GOOGLE_", "ST_", "OS_", "XDG_", "SSH_AUTH_SOCK", "DBUS_SESSION_BUS_ADDRESS", "PASSPHRASE", "FTP_PASSWORD"} {
+			if strings.HasPrefix(name, p) {
+				out = append(out, kv)
+				break
+			}
+		}
+	}
+	return out
 }
 
 func needsRoot(msg string) bool {
