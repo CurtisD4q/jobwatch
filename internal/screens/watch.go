@@ -21,6 +21,10 @@ var watchChoices = []struct{ kind, label, ask, hint string }{
 	{"restic", "restic, asking restic…", "The repository", "As restic's -r takes it, anywhere. A folder on this machine can be watched as a folder instead, with no password"},
 	{"borg", "Borg, asking Borg…", "The repository", "As borg takes it, anywhere. A folder on this machine can be watched as a folder instead, with no passphrase"},
 	{"kopia", "Kopia, asking Kopia", "", ""},
+	{"git", "A Git folder of dotfiles or configuration…", "The folder", "A Git working folder, such as ~/dotfiles"},
+	{"yadm", "yadm", "", ""},
+	{"chezmoi", "chezmoi", "", ""},
+	{"etckeeper", "etckeeper (/etc)", "", ""},
 	{"syncthing", "Syncthing", "", ""},
 	{"service", "A service that should be running…", "The systemd unit", "Such as lsyncd.service or zrepl.service. Put --user first for one of your own"},
 	{"process", "A program that should be running…", "The program's name", "Such as dropbox, nextcloud, vorta or pika-backup-monitor"},
@@ -145,7 +149,10 @@ func addWatch(ctx *mint.Ctx, o Options, kind, ask, hint string) {
 		return
 	}
 	age := ""
-	if kind != "plugin" && kind != "service" && kind != "process" {
+	// An age is asked where no news is bad news: not of a program that
+	// only has to be running, nor of configuration that may simply not
+	// have changed.
+	if !map[string]bool{"plugin": true, "service": true, "process": true, "git": true, "yadm": true, "chezmoi": true, "etckeeper": true}[kind] {
 		age, ok = ctx.Prompt("How old may the newest be?", "Such as 26h for a daily backup, or 8d for a weekly one. Leave empty not to judge its age", "")
 		if !ok {
 			return
