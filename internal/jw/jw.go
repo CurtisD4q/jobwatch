@@ -170,6 +170,7 @@ func usage(name string) string {
 {cmd} import rclone|rsync|cron --name JOB FILE
 {cmd} follow --unit UNIT [--user] [--name JOB]
 {cmd} follow --cron COMMAND --name JOB [--as ACCOUNT]
+{cmd} follow --anacron cron.daily [--name JOB]
 {cmd} follow
 {cmd} unfollow JOB
 {cmd} watch KIND [TARGET] [--name NAME] [--max-age 26h] [--removable]
