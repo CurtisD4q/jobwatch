@@ -21,6 +21,9 @@ var watchChoices = []struct{ kind, label, ask, hint string }{
 	{"restic", "restic, asking restic…", "The repository", "As restic's -r takes it, anywhere. A folder on this machine can be watched as a folder instead, with no password"},
 	{"borg", "Borg, asking Borg…", "The repository", "As borg takes it, anywhere. A folder on this machine can be watched as a folder instead, with no passphrase"},
 	{"kopia", "Kopia, asking Kopia", "", ""},
+	{"syncthing", "Syncthing", "", ""},
+	{"service", "A service that should be running…", "The systemd unit", "Such as lsyncd.service or zrepl.service. Put --user first for one of your own"},
+	{"process", "A program that should be running…", "The program's name", "Such as dropbox, nextcloud, vorta or pika-backup-monitor"},
 	{"plugin", "A monitoring plugin…", "The plugin and its arguments", "Such as sanoid --monitor-snapshots: exit 0 fine, 1 warning, 2 problem"},
 	{"command", "A command that prints a time…", "The command and its arguments", "It prints when the newest backup was made: Unix seconds, or a date"},
 }
@@ -142,7 +145,7 @@ func addWatch(ctx *mint.Ctx, o Options, kind, ask, hint string) {
 		return
 	}
 	age := ""
-	if kind != "plugin" {
+	if kind != "plugin" && kind != "service" && kind != "process" {
 		age, ok = ctx.Prompt("How old may the newest be?", "Such as 26h for a daily backup, or 8d for a weekly one. Leave empty not to judge its age", "")
 		if !ok {
 			return

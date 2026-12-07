@@ -274,7 +274,7 @@ func judgeAge(o Options, w Watch, r *WatchResult) {
 		return
 	}
 	for _, f := range r.Findings {
-		if f.Kind == Unreachable || f.Kind == Unchecked {
+		if f.Kind == Unreachable || f.Kind == Unchecked || f.Kind == Stopped && r.Newest.IsZero() {
 			return // nothing was seen, so its age says nothing
 		}
 	}
@@ -475,7 +475,7 @@ func watchCmd(args []string, o Options) int {
 	}
 	if w.Name == "" {
 		w.Name = w.Kind
-		if base := filepath.Base(w.Target); w.Target != "" && base != "/" && base != "." && !strings.ContainsAny(base, " \t") {
+		if base := filepath.Base(w.Target); w.Kind == "path" && w.Target != "" && base != "/" && base != "." && !strings.ContainsAny(base, " \t") {
 			w.Name = base
 		}
 	}

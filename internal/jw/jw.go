@@ -44,6 +44,9 @@ type Options struct {
 	Home string
 	// Etc is where the system's cron files are: /etc when empty.
 	Etc string
+	// HTTPGet asks a program on this machine over HTTP: nil is the real
+	// thing, which refuses any address that is not this machine's own.
+	HTTPGet func(url string, header map[string]string) ([]byte, error)
 }
 
 // Elsewhere is why jobwatch will not write a schedule or a crontab line
