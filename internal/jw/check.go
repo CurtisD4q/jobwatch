@@ -19,6 +19,7 @@ func check(args []string, o Options) int {
 	asJSON := fs.Bool("json", false, "")
 	shadow := fs.Bool("shadow", false, "")
 	notify := fs.Bool("notify", false, "")
+	plugin := fs.Bool("plugin", false, "")
 	if words, err := parse(fs, args); err != nil || len(words) > 0 {
 		fmt.Fprintln(o.err(), usage(o.name()))
 		return 2
@@ -36,6 +37,9 @@ func check(args []string, o Options) int {
 	if err != nil {
 		fmt.Fprintln(o.err(), err)
 		return 1
+	}
+	if *plugin {
+		return pluginLine(o, rep)
 	}
 	tr := jobhealth.Tracker{Dir: o.book().Dir, Now: o.now}
 	var alerts []jobhealth.Finding
@@ -179,4 +183,36 @@ func dirOf(path string) string {
 		return "."
 	}
 	return path[:i]
+}
+
+// pluginLine answers as a monitoring plugin does (Nagios, Icinga, checkmk
+// and what speaks their form): one line and an exit code. It reports how
+// things stand now and sends no alert, so it can be asked as often as
+// the monitor likes.
+func pluginLine(o Options, rep jobhealth.Report) int {
+	var problems, warnings []string
+	for _, s := range rep.Statuses {
+		switch {
+		case s.Level >= jobhealth.Problem:
+			problems = append(problems, s.Job+" "+s.State)
+		case s.Level >= jobhealth.Warn:
+			warnings = append(warnings, s.Job+" "+s.State)
+		}
+	}
+	n := len(rep.Statuses)
+	perf := fmt.Sprintf(" | jobs=%d problems=%d warnings=%d", n, len(problems), len(warnings))
+	switch {
+	case len(problems) > 0:
+		fmt.Fprintln(o.out(), "CRITICAL - "+strings.Join(append(problems, warnings...), ", ")+perf)
+		return 2
+	case len(warnings) > 0:
+		fmt.Fprintln(o.out(), "WARNING - "+strings.Join(warnings, ", ")+perf)
+		return 1
+	}
+	if n == 0 {
+		fmt.Fprintln(o.out(), "OK - nothing to check yet"+perf)
+		return 0
+	}
+	fmt.Fprintf(o.out(), "OK - all %d fine%s\n", n, perf)
+	return 0
 }

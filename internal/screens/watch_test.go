@@ -44,6 +44,20 @@ func TestWatchPage(t *testing.T) {
 	if gone := text(Evidence(o, "usb")); !strings.Contains(gone, "unreachable") || !strings.Contains(gone, "not plugged in") {
 		t.Errorf("the missing drive's page:\n%s", gone)
 	}
+	// What is set up on the machine is offered, and adding it is one press.
+	etc := t.TempDir()
+	old := etcDir
+	etcDir = etc
+	t.Cleanup(func() { etcDir = old })
+	if err := os.MkdirAll(filepath.Join(etc, "snapper", "configs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(etc, "snapper", "configs", "root"), []byte("SUBVOLUME=\"/\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if found := text(Watches(o)); !strings.Contains(found, "Found on this machine") || !strings.Contains(found, "+ Snapper's snapshots of root") || !strings.Contains(found, "2 watches") {
+		t.Errorf("what was found is not offered:\n%s", found)
+	}
 	if len(Entries(o)) != 11 {
 		t.Error("Watch is not on the home list")
 	}

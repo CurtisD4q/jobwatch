@@ -47,6 +47,9 @@ type Options struct {
 	// HTTPGet asks a program on this machine over HTTP: nil is the real
 	// thing, which refuses any address that is not this machine's own.
 	HTTPGet func(url string, header map[string]string) ([]byte, error)
+	// Mounts is the kernel's list of what is mounted: /proc/mounts when
+	// empty.
+	Mounts string
 }
 
 // Elsewhere is why jobwatch will not write a schedule or a crontab line
@@ -133,6 +136,8 @@ func Main(args []string, o Options) int {
 		return follow(args[1:], o)
 	case "unfollow":
 		return unfollow(args[1:], o)
+	case "suggest":
+		return suggestCmd(args[1:], o)
 	case "watch":
 		return watchCmd(args[1:], o)
 	case "unwatch":
@@ -160,7 +165,7 @@ func usage(name string) string {
 {cmd} timeline [--json]
 {cmd} forecast [--json]
 {cmd} schedule SPEC [--json] [--on | --undo]
-{cmd} check [--json] [--shadow] [--file PATH] [--log PATH] [--notify]
+{cmd} check [--json] [--shadow] [--file PATH] [--log PATH] [--notify] [--plugin]
 {cmd} import journal --unit UNIT [--since 90d] [--user]
 {cmd} import rclone|rsync|cron --name JOB FILE
 {cmd} follow --unit UNIT [--user] [--name JOB]
@@ -170,6 +175,7 @@ func usage(name string) string {
 {cmd} watch KIND [TARGET] [--name NAME] [--max-age 26h] [--removable]
 {cmd} watch [--now]
 {cmd} unwatch NAME
+{cmd} suggest [--add]
 {cmd} respace [--window 2h] [--json]
 {cmd} audit verify | head | export csv | export syslog | path
 
@@ -180,7 +186,11 @@ follow reads a systemd timer's service, or a line of /etc/crontab or
 /etc/cron.d, from the journal, again on every check. It changes nothing.
 watch looks at a place or a tool on every check: how old its newest
 backup is, whether it is there, how full it is. watch alone lists the
-kinds. It only reads.`, "{cmd}", name)
+kinds. It only reads.
+suggest looks for backups, snapshots and sync already set up on this
+machine and says what it could follow or watch; --add adds them.
+check --plugin answers as a monitoring plugin does: one line, and exit
+0 fine, 1 warning, 2 problem.`, "{cmd}", name)
 }
 
 func exitOf(rep jobhealth.Report) int {
