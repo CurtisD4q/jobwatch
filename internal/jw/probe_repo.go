@@ -66,6 +66,9 @@ func readRestic(o Options, path string, r *WatchResult) bool {
 		r.find(Locked, jobhealth.Warn, "A lock was left on the repository "+agoText(o.now().Sub(lock)),
 			"Some restic commands wait or refuse while it is there", "restic unlock removes a lock nothing holds. jobwatch never does")
 	}
+	if n > 0 {
+		upkeep(o, "restic", r)
+	}
 	return true
 }
 
@@ -88,6 +91,9 @@ func readBorg(o Options, path string, r *WatchResult) bool {
 	if info, err := os.Stat(filepath.Join(path, "lock.exclusive")); err == nil && o.now().Sub(info.ModTime()) > 12*time.Hour {
 		r.find(Locked, jobhealth.Warn, "A lock was left on the repository "+agoText(o.now().Sub(info.ModTime())),
 			"Borg refuses to run while it is there", "borg break-lock removes a lock nothing holds. jobwatch never does")
+	}
+	if n > 0 {
+		upkeep(o, "borg", r)
 	}
 	return true
 }
