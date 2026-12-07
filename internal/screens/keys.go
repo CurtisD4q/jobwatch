@@ -23,6 +23,7 @@ func jumps() []jump {
 		{"a", "Alerts", Alerts},
 		{"c", "Check", BackgroundCheck},
 		{"n", "Add job", AddJobs},
+		{"w", "Watch", Watches},
 		{"i", "Import", Import},
 		{"?", "Guide", Guide},
 		{"s", "Settings", Settings},

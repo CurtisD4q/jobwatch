@@ -1,0 +1,160 @@
+package screens
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/CurtisD4q/jobwatch/internal/jw"
+	mint "github.com/CurtisD4q/min-kit"
+)
+
+// watchChoices are the kinds of watch as the page offers them: in the
+// order someone looks for them, each with what to ask for.
+var watchChoices = []struct{ kind, label, ask, hint string }{
+	{"path", "A folder or drive…", "The folder", "Where the backups are, such as /mnt/backup/photos"},
+	{"btrfs", "Btrfs snapshots…", "The filesystem", "Where it is mounted, such as /"},
+	{"zfs", "ZFS snapshots and pools…", "A pool or dataset", "Such as tank/home. Leave empty for every pool"},
+	{"lvm", "LVM snapshots…", "A volume group", "Leave empty for every one"},
+	{"plugin", "A monitoring plugin…", "The plugin and its arguments", "Such as sanoid --monitor-snapshots: exit 0 fine, 1 warning, 2 problem"},
+	{"command", "A command that prints a time…", "The command and its arguments", "It prints when the newest backup was made: Unix seconds, or a date"},
+}
+
+// Watches is what jobwatch looks at on every check that is not a job it
+// can time: a folder of backups, a pool of snapshots, a drive that has to
+// be there. It lists each with what it last saw, and adds one.
+func Watches(o Options) *mint.Screen {
+	scr := &mint.Screen{Icon: "◎", Title: "Watch"}
+	scr.Poll = o.live()
+	scr.Refresh = func(s *mint.Screen) {
+		jo := o.jwOpts()
+		ws, err := jw.LoadWatches(jo)
+		if err != nil {
+			s.Sections = []mint.Section{{Rows: []mint.Row{mint.Note(err.Error())}}}
+			return
+		}
+		_, rep, _, _ := o.check()
+		intro := []mint.Row{caption("For what leaves no run to record: a program that schedules itself, snapshots, a drive that has to be plugged in. Each is looked at on every check: how old its newest backup is, whether it is there, how full it is. Nothing is changed.")}
+		var list []mint.Row
+		if len(ws) > 0 {
+			cells := make([][]string, len(ws))
+			for i, w := range ws {
+				what := w.Kind
+				if w.Target != "" {
+					what += " " + w.Target
+				}
+				says := "not looked at yet"
+				for _, st := range rep.Statuses {
+					if st.Job == w.Name {
+						says = st.State
+						if st.Says != "" {
+							says = st.Says
+						}
+					}
+				}
+				cells[i] = []string{w.Name, shorten(what, 34), shorten(says, 44)}
+			}
+			list = []mint.Row{
+				mint.Table(mint.TableOpts{
+					ID:      "watches",
+					Rows:    cells,
+					Columns: []mint.Column{{}, {Dim: true}, {Dim: true}},
+					Mark: func(i int, _ []string) mint.Mark {
+						for _, st := range rep.Statuses {
+							if st.Job == ws[i].Name {
+								return jobMark(st)
+							}
+						}
+						return mint.Mark{Glyph: "○", Kind: mint.BadgeIdle}
+					},
+					OnSelect: func(ctx *mint.Ctx, i int, _ []string) { ctx.Push(Evidence(o, ws[i].Name)) },
+				}),
+				mint.Spacer(),
+				mint.Action(mint.ActionOpts{ID: "watch-now", Label: "Look at them all now", Get: func() string { return plural(len(ws), "watch") },
+					OnActivate: func(ctx *mint.Ctx) {
+						var err error
+						ctx.Busy("Looking…", func() { _, err = jw.LookAll(jo) })
+						o.changed()
+						if err != nil {
+							ctx.ToastError(err.Error())
+							return
+						}
+						ctx.Toast("Looked at " + plural(len(ws), "watch") + ".")
+					}}),
+				mint.Action(mint.ActionOpts{ID: "watch-stop", Label: "Stop watching one…",
+					OnActivate: func(ctx *mint.Ctx) {
+						names := make([]string, len(ws))
+						for i, w := range ws {
+							names[i] = w.Name
+						}
+						name, ok := ctx.Choose("Stop watching", names, "What it saw is forgotten. Nothing else is changed")
+						if !ok {
+							return
+						}
+						if err := jw.RemoveWatch(jo, name); err != nil {
+							ctx.ToastError(err.Error())
+							return
+						}
+						o.changed()
+						ctx.Toast("No longer watching " + name + ".")
+					}}),
+			}
+		} else {
+			list = []mint.Row{caption("Nothing is watched yet.")}
+		}
+		var add []mint.Row
+		for _, c := range watchChoices {
+			c := c
+			if _, _, ok := jw.WatchKindInfo(c.kind); !ok {
+				continue
+			}
+			add = append(add, mint.Action(mint.ActionOpts{ID: "watch-add-" + c.kind, Label: c.label,
+				OnActivate: func(ctx *mint.Ctx) { addWatch(ctx, o, c.kind, c.ask, c.hint) }}))
+		}
+		s.Sections = []mint.Section{{Rows: intro}, {Name: "Watching", Rows: list}, {Name: "Watch something", Rows: add}}
+	}
+	return o.withKeys(scr)
+}
+
+// addWatch asks for a watch's target, name and allowed age, adds it, and
+// says what it saw.
+func addWatch(ctx *mint.Ctx, o Options, kind, ask, hint string) {
+	target, ok := ctx.Prompt(ask, hint, "")
+	if !ok {
+		return
+	}
+	target = strings.TrimSpace(target)
+	def := kind
+	if target != "" {
+		def = suggestName(target)
+	}
+	name, ok := ctx.Prompt("Name it", "A short name. The name of a job adds what this sees to that job", def)
+	name = strings.TrimSpace(name)
+	if !ok || name == "" {
+		return
+	}
+	age := ""
+	if kind != "plugin" {
+		age, ok = ctx.Prompt("How old may the newest be?", "Such as 26h for a daily backup, or 8d for a weekly one. Leave empty not to judge its age", "")
+		if !ok {
+			return
+		}
+	}
+	var res jw.WatchResult
+	var err error
+	ctx.Busy("Looking…", func() {
+		res, err = jw.AddWatch(o.jwOpts(), jw.Watch{Name: name, Kind: kind, Target: target, MaxAge: strings.TrimSpace(age)})
+	})
+	o.changed()
+	if err != nil {
+		ctx.ToastError(err.Error())
+		return
+	}
+	lines := append([]string{}, res.Facts...)
+	for _, f := range res.Findings {
+		lines = append(lines, fmt.Sprintf("%s: %s", f.Level, f.Says))
+	}
+	if len(lines) == 0 {
+		lines = []string{"Nothing to say about it yet."}
+	}
+	ctx.Message("Watching "+name, strings.Join(lines, "\n"))
+}

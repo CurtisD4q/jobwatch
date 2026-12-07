@@ -2,6 +2,7 @@ package screens
 
 import (
 	"fmt"
+	"github.com/CurtisD4q/jobwatch/internal/jw"
 	jobhealth "github.com/CurtisD4q/min-jobhealth"
 	mint "github.com/CurtisD4q/min-kit"
 	"sort"
@@ -29,6 +30,8 @@ func Entries(o Options) []mint.HomeItem {
 			Open: func() *mint.Screen { return Respace(o) }},
 		{Icon: "+", Label: "Add job", Desc: "Record the runs of a line of your crontab, where it is",
 			Open: func() *mint.Screen { return AddJobs(o) }},
+		{Icon: "◎", Label: "Watch", Desc: "A backup folder, snapshots or a drive: is it fresh, there, and not full",
+			Open: func() *mint.Screen { return Watches(o) }},
 		{Icon: "⇣", Label: "Import", Desc: "Runs from the journal, or an rsync, rclone or cron log",
 			Open: func() *mint.Screen { return Import(o) }},
 		{Icon: "◉", Label: "Check", Desc: "Turn the check that sends alerts on or off; shadow mode; notifications",
@@ -277,6 +280,11 @@ func Evidence(o Options, name string) *mint.Screen {
 		}
 		if status.Confidence == "low" {
 			head = append(head, caption("◌ Read from an outside log, so this is lower confidence."))
+		}
+		// What a watch of this name last saw, said whether or not anything
+		// is wrong with it.
+		if res, ok := jw.WatchResultOf(o.jwOpts(), name); ok && len(res.Facts) > 0 {
+			head = append(head, mint.Spacer(), caption("◎ Looked at "+ago(o.now().Sub(res.At))+" ago"), mint.Tree(mint.Leaves(res.Facts...)...))
 		}
 		// Evidence: each finding is a heading with its mark, what it says,
 		// and the numbers behind it hanging off it.
