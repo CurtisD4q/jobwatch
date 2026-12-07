@@ -36,6 +36,10 @@ type Watch struct {
 	// MaxAge is how old the newest backup may be before it is stale, such
 	// as "26h" or "8d". Empty leaves its age unjudged.
 	MaxAge string `json:"max_age,omitempty"`
+	// Removable says the place is on a drive that is put away between
+	// backups. While it is away that is not a problem: the watch goes by
+	// what it saw when the drive was last attached.
+	Removable bool `json:"removable,omitempty"`
 }
 
 // WatchFinding is one thing a watch noticed.
@@ -56,6 +60,8 @@ type WatchResult struct {
 	// is wrong.
 	Facts    []string       `json:"facts,omitempty"`
 	Findings []WatchFinding `json:"findings,omitempty"`
+	// Seen is when the place was last there to look at.
+	Seen time.Time `json:"seen,omitempty"`
 	// wantAge is how old the newest may be by the tool's own schedule,
 	// used when the watch names no age.
 	wantAge time.Duration
@@ -255,6 +261,38 @@ func Look(o Options, w Watch) WatchResult {
 		return r
 	}
 	k.probe(o, w, &r)
+	there := true
+	for _, f := range r.Findings {
+		if f.Kind == Unreachable || f.Kind == Unchecked {
+			there = false
+		}
+	}
+	if there {
+		r.Seen = r.At
+	} else if prev, ok := WatchResultOf(o, w.Name); ok {
+		r.Seen = prev.Seen
+		if w.Removable && !prev.Seen.IsZero() {
+			// Put away: go by what was there when it was last attached.
+			r.Findings = nil
+			r.Newest = prev.Newest
+			r.Facts = []string{"The drive is put away. It was last attached " + agoText(o.now().Sub(prev.Seen))}
+			if !prev.Newest.IsZero() {
+				r.fact("The newest on it was made %s", agoText(o.now().Sub(prev.Newest)))
+			}
+			for _, f := range prev.Findings {
+				if f.Kind != Stale && f.Kind != Full {
+					r.Findings = append(r.Findings, f)
+				}
+			}
+		}
+	}
+	if !there && !r.Seen.IsZero() && !w.Removable {
+		for i := range r.Findings {
+			if r.Findings[i].Kind == Unreachable {
+				r.Findings[i].Evidence = append(r.Findings[i].Evidence, "It was last there "+agoText(o.now().Sub(r.Seen)))
+			}
+		}
+	}
 	judgeAge(o, w, &r)
 	sort.SliceStable(r.Findings, func(i, j int) bool { return r.Findings[i].Level > r.Findings[j].Level })
 	return r
@@ -434,6 +472,7 @@ func watchCmd(args []string, o Options) int {
 	name := fs.String("name", "", "")
 	maxAge := fs.String("max-age", "", "")
 	now := fs.Bool("now", false, "")
+	removable := fs.Bool("removable", false, "")
 	words, err := parse(fs, args)
 	if err != nil || len(words) > 2 {
 		fmt.Fprintln(o.err(), usage(o.name()))
@@ -469,7 +508,7 @@ func watchCmd(args []string, o Options) int {
 		}
 		return 0
 	}
-	w := Watch{Name: *name, Kind: words[0], MaxAge: *maxAge}
+	w := Watch{Name: *name, Kind: words[0], MaxAge: *maxAge, Removable: *removable}
 	if len(words) == 2 {
 		w.Target = words[1]
 	}
@@ -495,6 +534,9 @@ func printWatch(o Options, w Watch, res WatchResult, looked bool) {
 	}
 	if w.MaxAge != "" {
 		line += "  at least every " + w.MaxAge
+	}
+	if w.Removable {
+		line += "  on a drive that is put away"
 	}
 	fmt.Fprintln(o.out(), line)
 	if !looked {
