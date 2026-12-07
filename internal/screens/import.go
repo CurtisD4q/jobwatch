@@ -2,6 +2,7 @@ package screens
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -64,6 +65,13 @@ func Import(o Options) *mint.Screen {
 		if !listed {
 			services, listed = timerServices(o.Book.Exec), true
 		}
+		followed := map[string]bool{}
+		list, _ := jw.LoadFollowed(o.jwOpts())
+		for _, f := range list {
+			if f.Kind == "timer" {
+				followed[fmt.Sprint(f.User, f.Unit)] = true
+			}
+		}
 		var journal []mint.Row
 		for _, ts := range services {
 			ts := ts
@@ -71,9 +79,20 @@ func Import(o Options) *mint.Screen {
 			if ts.User {
 				where = "yours"
 			}
+			on := followed[fmt.Sprint(ts.User, ts.Unit)]
+			state := where
+			if on {
+				state = "✓ followed · " + where
+			}
 			journal = append(journal, mint.Action(mint.ActionOpts{ID: "imp-" + where + ts.Unit, Label: strings.TrimSuffix(ts.Unit, ".service"),
-				Get:        func() string { return where },
-				OnActivate: func(ctx *mint.Ctx) { importJournal(ctx, o, ts.Unit, ts.User) }}))
+				Get: func() string { return state },
+				OnActivate: func(ctx *mint.Ctx) {
+					if on {
+						stopFollowing(ctx, o, jw.TimerName(ts.Unit))
+						return
+					}
+					followTimer(ctx, o, ts.Unit, ts.User)
+				}}))
 		}
 		if len(journal) == 0 {
 			journal = []mint.Row{mint.Note("No timers found here. Name a service below.")}
@@ -88,7 +107,7 @@ func Import(o Options) *mint.Screen {
 				if !ok {
 					return
 				}
-				importJournal(ctx, o, unit, strings.HasPrefix(where, "Yours"))
+				followTimer(ctx, o, unit, strings.HasPrefix(where, "Yours"))
 			}}))
 		var logs []mint.Row
 		for _, kind := range []string{"rsync", "rclone", "cron"} {
@@ -96,9 +115,22 @@ func Import(o Options) *mint.Screen {
 			logs = append(logs, mint.Action(mint.ActionOpts{ID: "imp-log-" + kind, Label: kind + " log…",
 				OnActivate: func(ctx *mint.Ctx) { importLog(ctx, o, kind) }}))
 		}
+		if len(list) > 0 {
+			journal = append(journal, mint.Action(mint.ActionOpts{ID: "imp-refresh", Label: "Read the followed jobs again",
+				Get: func() string { return plural(len(list), "job") },
+				OnActivate: func(ctx *mint.Ctx) {
+					problems := jw.Refresh(o.jwOpts())
+					o.changed()
+					if len(problems) > 0 {
+						ctx.Message("Not everything could be read", strings.Join(problems, "\n"))
+						return
+					}
+					ctx.Toast("Read " + plural(len(list), "followed job") + " again.")
+				}}))
+		}
 		about := []mint.Row{caption("◌ Imported runs are kept apart from the runs jobwatch records, and marked lower confidence. A cron log has start times only, so it shows missed runs and nothing about how long they took. What the logs say is not kept.")}
 		s.Sections = []mint.Section{
-			{Name: "From the journal, last 90 days", Rows: journal},
+			{Name: "Timers: follow from the journal", Rows: append([]mint.Row{caption("A followed timer is read again on every check, so its history keeps up. Nothing is changed.")}, journal...)},
 			{Name: "From a log file", Rows: logs},
 			{Rows: about},
 		}
@@ -106,14 +138,41 @@ func Import(o Options) *mint.Screen {
 	return o.withKeys(scr)
 }
 
-func importJournal(ctx *mint.Ctx, o Options, unit string, user bool) {
-	n, err := jw.ImportJournalFrom(o.jwOpts(), unit, "90d", user)
+// followTimer follows a timer's service and says what was read of it.
+func followTimer(ctx *mint.Ctx, o Options, unit string, user bool) {
+	followJob(ctx, o, jw.Followed{Kind: "timer", Unit: unit, User: user})
+}
+
+func followJob(ctx *mint.Ctx, o Options, f jw.Followed) {
+	n, err := jw.Follow(o.jwOpts(), f)
 	o.changed()
-	if err != nil {
+	name := f.Name
+	if name == "" {
+		name = jw.TimerName(f.Unit)
+	}
+	var notRead jw.NotRead
+	switch {
+	case errors.As(err, &notRead):
+		ctx.Message("Following "+name, "It is followed, but not everything could be read yet: "+err.Error()+".")
+	case err != nil:
+		ctx.ToastError(err.Error())
+	case n == 0:
+		ctx.Toast("Following " + name + ". No runs in the journal yet.")
+	default:
+		ctx.Toast(fmt.Sprintf("Following %s: %s so far.", name, plural(n, "run")))
+	}
+}
+
+func stopFollowing(ctx *mint.Ctx, o Options, name string) {
+	if !ctx.Confirm("Stop following "+name+"?", "Its history is kept. The check will no longer read its new runs.") {
+		return
+	}
+	if err := jw.Unfollow(o.jwOpts(), name); err != nil {
 		ctx.ToastError(err.Error())
 		return
 	}
-	ctx.Toast(fmt.Sprintf("Imported %s of %s.", plural(n, "run"), strings.TrimSuffix(unit, ".service")))
+	o.changed()
+	ctx.Toast("No longer following " + name + ".")
 }
 
 func importLog(ctx *mint.Ctx, o Options, kind string) {

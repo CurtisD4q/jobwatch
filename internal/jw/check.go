@@ -24,6 +24,11 @@ func check(args []string, o Options) int {
 		return 2
 	}
 	js := map[string]bool{"--json": *asJSON, "--shadow": *shadow, "--notify": *notify}
+	// Followed jobs are read again first, so the check sees their newest
+	// runs. One that cannot be read is said, and the rest are checked.
+	for _, p := range Refresh(o) {
+		fmt.Fprintln(o.err(), "could not read "+p)
+	}
 	_, rep, err := load(o)
 	if err != nil {
 		fmt.Fprintln(o.err(), err)

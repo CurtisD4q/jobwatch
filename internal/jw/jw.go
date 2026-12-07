@@ -42,6 +42,8 @@ type Options struct {
 	// without --dir, so it is always the default folder. Empty is Dir
 	// (tests, where the two are the same).
 	Home string
+	// Etc is where the system's cron files are: /etc when empty.
+	Etc string
 }
 
 // Elsewhere is why jobwatch will not write a schedule or a crontab line
@@ -124,6 +126,10 @@ func Main(args []string, o Options) int {
 		return check(args[1:], o)
 	case "import":
 		return importCmd(args[1:], o)
+	case "follow":
+		return follow(args[1:], o)
+	case "unfollow":
+		return unfollow(args[1:], o)
 	case "respace":
 		return respaceCmd(args[1:], o)
 	case "audit":
@@ -150,12 +156,18 @@ func usage(name string) string {
 {cmd} check [--json] [--shadow] [--file PATH] [--log PATH] [--notify]
 {cmd} import journal --unit UNIT [--since 90d] [--user]
 {cmd} import rclone|rsync|cron --name JOB FILE
+{cmd} follow --unit UNIT [--user] [--name JOB]
+{cmd} follow --cron COMMAND --name JOB [--as ACCOUNT]
+{cmd} follow
+{cmd} unfollow JOB
 {cmd} respace [--window 2h] [--json]
 {cmd} audit verify | head | export csv | export syslog | path
 
 Exit 0 is fine, 1 is a problem, 2 is usage.
 check writes one line per alert. An alert is the finding only.
---shadow writes what it would have alerted on and sends nothing.`, "{cmd}", name)
+--shadow writes what it would have alerted on and sends nothing.
+follow reads a systemd timer's service, or a line of /etc/crontab or
+/etc/cron.d, from the journal, again on every check. It changes nothing.`, "{cmd}", name)
 }
 
 func exitOf(rep jobhealth.Report) int {

@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/CurtisD4q/jobwatch/internal/jw"
 	mint "github.com/CurtisD4q/min-kit"
 	loom "github.com/CurtisD4q/min-loom"
 )
@@ -59,6 +60,9 @@ func AddJobs(o Options) *mint.Screen {
 			rows = []mint.Row{caption("Your crontab has no job lines.")}
 		}
 		s.Sections = []mint.Section{{Rows: intro}, {Name: "Your crontab", Rows: rows}}
+		if sys := systemCronRows(o); len(sys) > 0 {
+			s.Sections = append(s.Sections, mint.Section{Name: "System cron", Rows: sys})
+		}
 	}
 	return o.withKeys(scr)
 }
@@ -155,4 +159,75 @@ func stopRecording(ctx *mint.Ctx, o Options, cl loom.CronLine) {
 		return
 	}
 	o.do(ctx, a)
+}
+
+// systemCronRows is the lines of /etc/crontab and /etc/cron.d, each to
+// follow: jobwatch cannot record them and never changes them, so it reads
+// when cron started each from the journal.
+func systemCronRows(o Options) []mint.Row {
+	jo := o.jwOpts()
+	lines := jw.SystemCron(jo)
+	if len(lines) == 0 {
+		return nil
+	}
+	name := map[string]string{}
+	list, _ := jw.LoadFollowed(jo)
+	for _, f := range list {
+		if f.Kind == "cron" {
+			name[f.As+"\x00"+f.Command] = f.Name
+		}
+	}
+	key := func(l jw.SystemCronLine) string { return l.As + "\x00" + l.Command }
+	cells := make([][]string, len(lines))
+	for i, l := range lines {
+		state := "as " + l.As
+		switch {
+		case name[key(l)] != "":
+			state = "followed as " + name[key(l)]
+		case l.Anacron:
+			state = "handed to anacron"
+		case len(l.Scripts) > 0:
+			state += " · runs " + plural(len(l.Scripts), "program")
+		}
+		cells[i] = []string{l.Schedule, shorten(l.Command, 44), state}
+	}
+	return []mint.Row{
+		caption("Lines of /etc/crontab and /etc/cron.d. jobwatch cannot record these and never changes them: it follows when cron started each, from the journal."),
+		mint.Table(mint.TableOpts{
+			ID:      "syscron",
+			Rows:    cells,
+			Columns: []mint.Column{{Dim: true}, {}, {Dim: true}},
+			Mark: func(i int, _ []string) mint.Mark {
+				switch l := lines[i]; {
+				case name[key(l)] != "":
+					return mint.Mark{Glyph: "✓", Kind: mint.BadgeOK}
+				case l.Anacron:
+					return mint.Mark{Glyph: "·", Kind: mint.BadgeIdle}
+				}
+				return mint.Mark{Glyph: "+", Kind: mint.BadgeInfo}
+			},
+			OnSelect: func(ctx *mint.Ctx, i int, _ []string) {
+				l := lines[i]
+				switch {
+				case name[key(l)] != "":
+					stopFollowing(ctx, o, name[key(l)])
+				case l.Anacron:
+					ctx.Message("Handed to anacron", "Where anacron is installed, this line does nothing and anacron runs the folder's programs instead, so when cron started the line says nothing about them.\n\nFrom "+l.File+".")
+				default:
+					def := suggestName(l.Command)
+					for _, w := range strings.Fields(l.Command) {
+						if len(l.Scripts) > 0 && strings.HasPrefix(w, "/etc/cron.") {
+							def = strings.ReplaceAll(filepath.Base(strings.Trim(w, ";")), ".", "-") // cron-hourly
+						}
+					}
+					n, ok := ctx.Prompt("Follow this line", "A short name for the job: lower-case letters, numbers and dashes", def)
+					n = strings.TrimSpace(n)
+					if !ok || n == "" {
+						return
+					}
+					followJob(ctx, o, jw.Followed{Name: n, Kind: "cron", As: l.As, Command: l.Command})
+				}
+			},
+		}),
+	}
 }

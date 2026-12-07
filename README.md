@@ -38,6 +38,7 @@ jobwatch opens on its launch menu. On the pages after that, an icon for each pag
 - **Trouble before it happens.** Slowing down with the same data, the slow runs eating the gap before the next job, jobs piling up at the same minute, a step to a new level: tested statistically, with the numbers shown.
 - **The evidence, not a verdict.** Every finding shows the runs used, the test, and a date range rather than a single date.
 - **A background check, tried safely.** It runs from your crontab or a systemd timer. Start it in **shadow**, where it writes what it would have sent and sends nothing; switch it to sending when you trust it.
+- **Jobs it did not start.** Follow a systemd timer's service, or a line of `/etc/crontab` or `/etc/cron.d` (where Timeshift and others put their schedule): jobwatch reads its runs from the journal again on every check, and changes nothing. A timer of any type is read, `oneshot` too.
 - **Your history from day one.** Import a timer's service from the journal, or an rsync, rclone or cron log, so there is something to go on before jobwatch has recorded a run. Imported runs are marked ◌, lower confidence.
 - **Respace, suggested.** Start times that would overlap less, for you to change by hand.
 
@@ -81,7 +82,7 @@ Run `jobwatch`. It opens on the menu; with no jobs yet, the amber line there say
 Read [Known problems](#known-problems) before step 1.
 
 1. **Add job** (`n`). Choose a line of your crontab. jobwatch shows the one change that records its runs, before and after, and makes it when you agree, with undo. The job keeps its schedule and its exit code still reaches cron. Its environment and output do **not** yet come through unchanged.
-2. **Import** (`i`). Read a timer's service from the journal (yours or the system's), or an rsync, rclone or cron log.
+2. **Import** (`i`). Follow a timer's service from the journal (yours or the system's), or read an rsync, rclone or cron log once. The system's cron lines are on **Add job**, under your own.
 3. **Turn on the background check, in shadow** (`c`). Leave it a week or two and compare what it would have sent with what really happened, then switch it to sending.
 4. **Read the overview** (`o`). Missed and failed runs show at once. Slowing down, running into the next job and a step to a new level need some runs first, and say how sure they are.
 5. **Open a job** (Enter) for the evidence. Mute a finding you already know about, or delete the job's history.
@@ -127,6 +128,9 @@ jobwatch check [--shadow] [--notify] alert on problems: for a timer or cron
 jobwatch schedule SPEC --on          run the check on a schedule (--undo turns it off)
 jobwatch report | forecast | timeline [--json]
 jobwatch import journal --unit UNIT [--user]   read history jobwatch did not record
+jobwatch follow --unit UNIT [--user]           read a timer's service on every check
+jobwatch follow --cron COMMAND --name JOB      the same for a line of /etc/crontab or /etc/cron.d
+jobwatch follow | unfollow JOB                 list them, or stop following one
 jobwatch respace                     suggest start times; nothing is applied
 ```
 
@@ -184,7 +188,7 @@ Found on `main` at commit `7f594c8`.
 
 **Imports and Respace** (reproduced with sample input)
 
-- Journal: a `Type=oneshot` service, usual for a timer, imports no runs. A program that prints a line starting "Finished " can make a failed run count as successful.
+- Followed jobs: reading the system's journal needs the `systemd-journal` group or root. Without it a timer still gives its last run, which systemd tells anyone, and a system cron line gives nothing and says so. A system cron line gives start times only, so it shows a missed run and not a failed one. The programs in `/etc/cron.daily` and the other folders are not followed one by one, a line that hands them to anacron is not followed at all, and other accounts' crontabs are not read.
 - rsync and rclone: failed runs can count as successful. An rclone log with progress reports can turn one run into several, and an rsync run that stops early can be given the wrong length.
 - Cron logs: lines are not filtered by job. ISO timestamps and `CROND` lines are not read.
 - Respace misses overlaps across midnight, and can get the usual start wrong for a job that starts around midnight.
