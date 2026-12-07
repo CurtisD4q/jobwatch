@@ -99,7 +99,7 @@ func (o Options) check() ([]jobhealth.Job, jobhealth.Report, []jobhealth.Mute, e
 	s.jobs, s.err, s.stamp = jobs, err, stamp
 	s.rep, s.mutes = jobhealth.Report{}, nil
 	if err == nil {
-		s.rep = jobhealth.Check(jobs, now)
+		s.rep = jw.WithWatches(o.jwOpts(), jobhealth.Check(jobs, now))
 		s.mutes = jobhealth.Mutes(o.Book.Dir, now)
 	}
 	return s.jobs, s.rep, s.mutes, s.err

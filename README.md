@@ -39,6 +39,7 @@ jobwatch opens on its launch menu. On the pages after that, an icon for each pag
 - **The evidence, not a verdict.** Every finding shows the runs used, the test, and a date range rather than a single date.
 - **A background check, tried safely.** It runs from your crontab or a systemd timer. Start it in **shadow**, where it writes what it would have sent and sends nothing; switch it to sending when you trust it.
 - **Jobs it did not start.** Follow a systemd timer's service, or a line of `/etc/crontab` or `/etc/cron.d` (where Timeshift and others put their schedule): jobwatch reads its runs from the journal again on every check, and changes nothing. A timer of any type is read, `oneshot` too.
+- **What leaves no run to record.** Watch a folder of backups, a drive, Btrfs, ZFS or LVM snapshots, or anything a command or a monitoring plugin can answer for. On every check jobwatch looks at how old the newest backup is, whether the place is there (a drive not plugged in, not mounted or still locked), and how full it is. It only reads.
 - **Your history from day one.** Import a timer's service from the journal, or an rsync, rclone or cron log, so there is something to go on before jobwatch has recorded a run. Imported runs are marked ◌, lower confidence.
 - **Respace, suggested.** Start times that would overlap less, for you to change by hand.
 
@@ -131,6 +132,8 @@ jobwatch import journal --unit UNIT [--user]   read history jobwatch did not rec
 jobwatch follow --unit UNIT [--user]           read a timer's service on every check
 jobwatch follow --cron COMMAND --name JOB      the same for a line of /etc/crontab or /etc/cron.d
 jobwatch follow | unfollow JOB                 list them, or stop following one
+jobwatch watch KIND [TARGET] [--max-age 26h]   look at a place or a tool on every check
+jobwatch watch [--now] | unwatch NAME          list the watches (or the kinds), or stop one
 jobwatch respace                     suggest start times; nothing is applied
 ```
 
@@ -188,6 +191,7 @@ Found on `main` at commit `7f594c8`.
 
 **Imports and Respace** (reproduced with sample input)
 
+- Watches: listing Btrfs and LVM snapshots needs root, and a watch that cannot look says so. A folder is searched 4 folders deep and 50,000 entries at most for its newest file. ZFS, Btrfs and LVM are read from saved output in the tests, not from real pools.
 - Followed jobs: reading the system's journal needs the `systemd-journal` group or root. Without it a timer still gives its last run, which systemd tells anyone, and a system cron line gives nothing and says so. A system cron line gives start times only, so it shows a missed run and not a failed one. The programs in `/etc/cron.daily` and the other folders are not followed one by one, a line that hands them to anacron is not followed at all, and other accounts' crontabs are not read.
 - rsync and rclone: failed runs can count as successful. An rclone log with progress reports can turn one run into several, and an rsync run that stops early can be given the wrong length.
 - Cron logs: lines are not filtered by job. ISO timestamps and `CROND` lines are not read.

@@ -29,6 +29,9 @@ func check(args []string, o Options) int {
 	for _, p := range Refresh(o) {
 		fmt.Fprintln(o.err(), "could not read "+p)
 	}
+	if _, err := LookAll(o); err != nil {
+		fmt.Fprintln(o.err(), "could not look at the watches: "+err.Error())
+	}
 	_, rep, err := load(o)
 	if err != nil {
 		fmt.Fprintln(o.err(), err)

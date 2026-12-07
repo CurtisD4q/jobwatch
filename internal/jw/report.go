@@ -40,7 +40,7 @@ func load(o Options) ([]jobhealth.Job, jobhealth.Report, error) {
 	if err != nil {
 		return nil, jobhealth.Report{}, err
 	}
-	return jobs, jobhealth.Check(jobs, o.now()), nil
+	return jobs, WithWatches(o, jobhealth.Check(jobs, o.now())), nil
 }
 
 func runLengths(j jobhealth.Job) []float64 {

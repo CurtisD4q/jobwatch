@@ -130,6 +130,10 @@ func Main(args []string, o Options) int {
 		return follow(args[1:], o)
 	case "unfollow":
 		return unfollow(args[1:], o)
+	case "watch":
+		return watchCmd(args[1:], o)
+	case "unwatch":
+		return unwatchCmd(args[1:], o)
 	case "respace":
 		return respaceCmd(args[1:], o)
 	case "audit":
@@ -160,6 +164,9 @@ func usage(name string) string {
 {cmd} follow --cron COMMAND --name JOB [--as ACCOUNT]
 {cmd} follow
 {cmd} unfollow JOB
+{cmd} watch KIND [TARGET] [--name NAME] [--max-age 26h]
+{cmd} watch [--now]
+{cmd} unwatch NAME
 {cmd} respace [--window 2h] [--json]
 {cmd} audit verify | head | export csv | export syslog | path
 
@@ -167,7 +174,10 @@ Exit 0 is fine, 1 is a problem, 2 is usage.
 check writes one line per alert. An alert is the finding only.
 --shadow writes what it would have alerted on and sends nothing.
 follow reads a systemd timer's service, or a line of /etc/crontab or
-/etc/cron.d, from the journal, again on every check. It changes nothing.`, "{cmd}", name)
+/etc/cron.d, from the journal, again on every check. It changes nothing.
+watch looks at a place or a tool on every check: how old its newest
+backup is, whether it is there, how full it is. watch alone lists the
+kinds. It only reads.`, "{cmd}", name)
 }
 
 func exitOf(rep jobhealth.Report) int {
