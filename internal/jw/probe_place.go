@@ -67,6 +67,11 @@ func probePath(o Options, w Watch, r *WatchResult) {
 	if !info.IsDir() {
 		r.saw(info.ModTime())
 		r.fact("Changed %s", agoText(o.now().Sub(info.ModTime())))
+		if info.Size() == 0 {
+			r.find(Unhealthy, jobhealth.Warn, "It is empty", "A backup written as one file that came out empty did not work")
+		} else if info.Size() < 1<<20 {
+			readRescueMap(path, r)
+		}
 		return
 	}
 	for _, read := range placeReaders {
@@ -81,6 +86,11 @@ func probePath(o Options, w Watch, r *WatchResult) {
 	default:
 		r.saw(at)
 		r.fact("Newest: %s, %s", newest, agoText(o.now().Sub(at)))
+		// A dump or an image that came out empty is a backup that failed
+		// without anything saying so.
+		if info, err := os.Stat(filepath.Join(path, newest)); err == nil && !info.IsDir() && info.Size() == 0 {
+			r.find(Unhealthy, jobhealth.Warn, "The newest file is empty: "+newest, "Whatever wrote it did not finish, or had nothing to write")
+		}
 	}
 	if cut {
 		r.fact("Looked at the first %d entries, %d folders deep", n, walkDepth)

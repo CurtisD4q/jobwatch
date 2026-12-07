@@ -167,7 +167,7 @@ func usage(name string) string {
 {cmd} follow --cron COMMAND --name JOB [--as ACCOUNT]
 {cmd} follow
 {cmd} unfollow JOB
-{cmd} watch KIND [TARGET] [--name NAME] [--max-age 26h]
+{cmd} watch KIND [TARGET] [--name NAME] [--max-age 26h] [--removable]
 {cmd} watch [--now]
 {cmd} unwatch NAME
 {cmd} respace [--window 2h] [--json]

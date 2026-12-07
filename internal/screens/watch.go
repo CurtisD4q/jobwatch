@@ -11,7 +11,7 @@ import (
 // watchChoices are the kinds of watch as the page offers them: in the
 // order someone looks for them, each with what to ask for.
 var watchChoices = []struct{ kind, label, ask, hint string }{
-	{"path", "A folder, repository or drive…", "The folder", "Where the backups are, such as /mnt/backup. A restic, Borg, Kopia, duplicity, rdiff-backup, rsnapshot or Timeshift folder is read as what it is"},
+	{"path", "A folder, repository or drive…", "The folder", "Where the backups are, such as /mnt/backup. A restic, Borg, Kopia, duplicity, rdiff-backup, rsnapshot or Timeshift folder, or Clonezilla or Rescuezilla images, are read as what they are"},
 	{"btrfs", "Btrfs snapshots…", "The filesystem", "Where it is mounted, such as /"},
 	{"zfs", "ZFS snapshots and pools…", "A pool or dataset", "Such as tank/home. Leave empty for every pool"},
 	{"lvm", "LVM snapshots…", "A volume group", "Leave empty for every one"},
@@ -151,10 +151,14 @@ func addWatch(ctx *mint.Ctx, o Options, kind, ask, hint string) {
 			return
 		}
 	}
+	removable := false
+	if kind == "path" || kind == "timeshift" {
+		removable = ctx.Ask("Is it always there?", "A drive that is put away between backups is not a problem while it is away: jobwatch goes by what it saw when the drive was last attached.", []string{"Always there", "On a drive I put away"}, 0) == 1
+	}
 	var res jw.WatchResult
 	var err error
 	ctx.Busy("Looking…", func() {
-		res, err = jw.AddWatch(o.jwOpts(), jw.Watch{Name: name, Kind: kind, Target: target, MaxAge: strings.TrimSpace(age)})
+		res, err = jw.AddWatch(o.jwOpts(), jw.Watch{Name: name, Kind: kind, Target: target, MaxAge: strings.TrimSpace(age), Removable: removable})
 	})
 	o.changed()
 	if err != nil {
