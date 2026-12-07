@@ -81,6 +81,7 @@ func probeRestic(o Options, w Watch, r *WatchResult) {
 	if len(last.Paths) > 0 {
 		r.fact("It holds %s from %s", strings.Join(last.Paths, ", "), last.Host)
 	}
+	upkeep(o, "restic", r)
 }
 
 func probeBorg(o Options, w Watch, r *WatchResult) {
@@ -117,6 +118,7 @@ func probeBorg(o Options, w Watch, r *WatchResult) {
 		return
 	}
 	r.fact("%d archive%s, the newest %s (%s)", len(list.Archives), plural(len(list.Archives)), agoText(o.now().Sub(r.Newest)), name)
+	upkeep(o, "borg", r)
 }
 
 func probeKopia(o Options, w Watch, r *WatchResult) {
@@ -138,6 +140,7 @@ func probeKopia(o Options, w Watch, r *WatchResult) {
 		r.find(Unchecked, jobhealth.Warn, "What Kopia said could not be read", err.Error())
 		return
 	}
+	defer kopiaMaintenance(o, r)
 	done, last := 0, -1
 	for i, s := range snaps {
 		if s.Incomplete != "" {
