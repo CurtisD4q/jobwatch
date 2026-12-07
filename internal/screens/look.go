@@ -1,8 +1,6 @@
 package screens
 
 import (
-	"strings"
-
 	jobhealth "github.com/CurtisD4q/min-jobhealth"
 	mint "github.com/CurtisD4q/min-kit"
 )
@@ -34,17 +32,13 @@ func stateGlyph(st jobhealth.Status) string { return jobMark(st).Glyph }
 // caption is a line in the muted colour: what explains rather than says.
 func caption(text string) mint.Row { return mint.Label(mint.StyleCaption, text) }
 
-// runBar is a run's length as a short rule, to scale with the longest run
-// shown, so a slow night stands out down the column without reading it.
+// runBar is a run's length as a slider, the knob as far along as the run
+// is long beside the longest shown, so a slow night stands out down the
+// column without reading it.
 func runBar(secs, longest float64, width int) string {
-	if longest <= 0 || secs <= 0 {
-		return ""
+	frac := 0.0
+	if longest > 0 && secs > 0 {
+		frac = secs / longest
 	}
-	n := secs / longest * float64(width)
-	full := int(n)
-	s := strings.Repeat("━", full)
-	if n-float64(full) >= 0.5 || full == 0 {
-		s += "╸"
-	}
-	return s
+	return mint.SliderText(width, frac)
 }
