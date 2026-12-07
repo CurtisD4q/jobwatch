@@ -90,6 +90,16 @@ func probePath(o Options, w Watch, r *WatchResult) {
 // newestUnder finds the most recently changed file or folder under root,
 // within the bounds.
 func newestUnder(root string) (rel string, at time.Time, n int, cut bool) {
+	return newestOf(root, false)
+}
+
+// newestFileUnder is newestUnder counting files alone: in a repository a
+// folder's own time moves when anything in it is tidied.
+func newestFileUnder(root string) (rel string, at time.Time, n int, cut bool) {
+	return newestOf(root, true)
+}
+
+func newestOf(root string, filesOnly bool) (rel string, at time.Time, n int, cut bool) {
 	_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			if d != nil && d.IsDir() {
@@ -107,7 +117,7 @@ func newestUnder(root string) (rel string, at time.Time, n int, cut bool) {
 		}
 		depth := strings.Count(strings.TrimPrefix(p, root), string(filepath.Separator))
 		// A file wins a tie with the folder it is in: it is what was made.
-		if info, err := d.Info(); err == nil && (info.ModTime().After(at) || !d.IsDir() && info.ModTime().Equal(at)) {
+		if info, err := d.Info(); err == nil && !(filesOnly && d.IsDir()) && (info.ModTime().After(at) || !d.IsDir() && info.ModTime().Equal(at)) {
 			at, rel = info.ModTime(), strings.TrimPrefix(strings.TrimPrefix(p, root), string(filepath.Separator))
 		}
 		if d.IsDir() && depth >= walkDepth {

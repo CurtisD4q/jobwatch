@@ -46,7 +46,7 @@ func (e *sysExec) Run(_ context.Context, p action.Pipeline) action.Result {
 
 func entry(usec int64, kv ...string) string {
 	var b strings.Builder
-	b.WriteString(`{"__REALTIME_TIMESTAMP":"` + itoa(usec) + `"`)
+	b.WriteString(`{"__REALTIME_TIMESTAMP":"` + i64(usec) + `"`)
 	for i := 0; i+1 < len(kv); i += 2 {
 		b.WriteString(`,"` + kv[i] + `":"` + kv[i+1] + `"`)
 	}
@@ -54,7 +54,7 @@ func entry(usec int64, kv ...string) string {
 	return b.String()
 }
 
-func itoa(n int64) string { return strconv.FormatInt(n, 10) }
+func i64(n int64) string { return strconv.FormatInt(n, 10) }
 
 const t0 = int64(1765065600) * 1e6 // 2025-12-07 00:00:00 UTC
 

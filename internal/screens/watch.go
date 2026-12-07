@@ -11,10 +11,16 @@ import (
 // watchChoices are the kinds of watch as the page offers them: in the
 // order someone looks for them, each with what to ask for.
 var watchChoices = []struct{ kind, label, ask, hint string }{
-	{"path", "A folder or drive…", "The folder", "Where the backups are, such as /mnt/backup/photos"},
+	{"path", "A folder, repository or drive…", "The folder", "Where the backups are, such as /mnt/backup. A restic, Borg, Kopia, duplicity, rdiff-backup, rsnapshot or Timeshift folder is read as what it is"},
 	{"btrfs", "Btrfs snapshots…", "The filesystem", "Where it is mounted, such as /"},
 	{"zfs", "ZFS snapshots and pools…", "A pool or dataset", "Such as tank/home. Leave empty for every pool"},
 	{"lvm", "LVM snapshots…", "A volume group", "Leave empty for every one"},
+	{"snapper", "Snapper…", "A Snapper configuration", "Leave empty for root"},
+	{"timeshift", "Timeshift…", "Where its snapshots are", "Leave empty for the usual place"},
+	{"dejadup", "Déjà Dup (Backups)", "", ""},
+	{"restic", "restic, asking restic…", "The repository", "As restic's -r takes it, anywhere. A folder on this machine can be watched as a folder instead, with no password"},
+	{"borg", "Borg, asking Borg…", "The repository", "As borg takes it, anywhere. A folder on this machine can be watched as a folder instead, with no passphrase"},
+	{"kopia", "Kopia, asking Kopia", "", ""},
 	{"plugin", "A monitoring plugin…", "The plugin and its arguments", "Such as sanoid --monitor-snapshots: exit 0 fine, 1 warning, 2 problem"},
 	{"command", "A command that prints a time…", "The command and its arguments", "It prints when the newest backup was made: Unix seconds, or a date"},
 }
@@ -118,11 +124,14 @@ func Watches(o Options) *mint.Screen {
 // addWatch asks for a watch's target, name and allowed age, adds it, and
 // says what it saw.
 func addWatch(ctx *mint.Ctx, o Options, kind, ask, hint string) {
-	target, ok := ctx.Prompt(ask, hint, "")
-	if !ok {
-		return
+	target := ""
+	if ask != "" {
+		var ok bool
+		if target, ok = ctx.Prompt(ask, hint, ""); !ok {
+			return
+		}
+		target = strings.TrimSpace(target)
 	}
-	target = strings.TrimSpace(target)
 	def := kind
 	if target != "" {
 		def = suggestName(target)

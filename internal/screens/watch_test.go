@@ -16,7 +16,7 @@ import (
 func TestWatchPage(t *testing.T) {
 	o := Options{Book: &loom.Book{Dir: t.TempDir(), Exec: run.Local{}}}
 	empty := text(Watches(o))
-	for _, w := range []string{"Nothing is watched yet", "A folder or drive", "ZFS snapshots", "Btrfs snapshots", "A monitoring plugin"} {
+	for _, w := range []string{"Nothing is watched yet", "A folder, repository or drive", "Snapper", "Déjà Dup", "ZFS snapshots", "Btrfs snapshots", "A monitoring plugin"} {
 		if !strings.Contains(empty, w) {
 			t.Errorf("lacks %q:\n%s", w, empty)
 		}
