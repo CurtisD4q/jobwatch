@@ -2,9 +2,7 @@
 
 The images the main README shows, made from the program itself and not drawn
 by hand. They show seeded runs, not anyone's real jobs. These were taken from
-a build of `main` on min-kit `a2a85e6`: a rule above the footer, no keys in
-it, a shadow under pop-ups, and the run-length chart coloured by how far a run
-is from the job's usual length.
+a build of `main` on min-kit `c69b4e3`: the dotted slider and the tree view.
 
 1. Seed a history under a `HOME` made for the purpose (`/home/demo`), in
    `.local/share/min-loom`, with `XDG_DATA_HOME` unset: the scheduled check
@@ -16,10 +14,17 @@ is from the job's usual length.
    `jobwatch --loom-run jobwatch-check` while every job is healthy, then add
    the failed run and use `jobwatch check --shadow` for the alerts. The order
    matters while a check that finds a problem is recorded as failed.
-3. Open jobwatch once and quit, to get past the first-run quick start.
-4. Run jobwatch in a pseudo-terminal 100 columns wide (52 for `phone.png`),
+3. For `watch.png`, give the demo its watches: a restic repository made by
+   real restic under `/home/demo/backups/restic`, a folder of two
+   Clonezilla-format images under `/media/demo/usb-images` (watched with
+   `--removable`, then unmounted so it shows as put away), and a Git folder
+   of dotfiles with a commit three days old. Mount each drive as a small
+   tmpfs, so their space is their own and not the build machine's. Run
+   `jobwatch watch --now` last.
+4. Open jobwatch once and quit, to get past the first-run quick start.
+5. Run jobwatch in a pseudo-terminal 100 columns wide (52 for `phone.png`),
    and read the screen with a terminal emulator library such as pyte.
-5. Draw each cell in DejaVu Sans Mono on `#14161a`, in its own colour, at
+6. Draw each cell in DejaVu Sans Mono on `#14161a`, in its own colour, at
    twice the size (16 × 36 pixels a cell, with a 24-pixel margin). Block
    elements, `▓` and box lines are drawn as shapes, since a font's glyphs for
    them do not always fill the cell. A glyph DejaVu Sans Mono lacks comes
@@ -37,3 +42,4 @@ is from the job's usual length.
 | `check.png` | Check | 100 × 20 |
 | `guide.png` | Guide | 100 × 30 |
 | `chart.png` | a job, then Chart the lengths | 100 × 26 |
+| `watch.png` | Watch | 100 × 34 |

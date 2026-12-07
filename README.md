@@ -27,6 +27,10 @@ jobwatch opens on its launch menu. On the pages after that, an icon for each pag
 | ![Guide: what jobwatch is for, and the first steps](screenshots/guide.png) | ![Phone Screenshot: ](screenshots/phone.png) |
 | **Guide.** What jobwatch is for, how to start, and every key; `?` opens it from any page. The footer shows state and messages, not keys.| The launch menu at 52 columns, with each page's description wrapped under its name |
 
+![The Watch page: a restic repository on a backup drive that nothing checks, a drive of Clonezilla images that is put away, and dotfiles in Git](screenshots/watch.png)
+
+**Watch.** What leaves no run to record: here a restic repository that nothing checks, a drive of disk images that is put away (judged by what was on it when it was last attached), and dotfiles in Git.
+
 ![A job's run lengths over eight weeks as a line, green at its usual length and amber where a run took a third longer: a slow climb with two long nights](screenshots/chart.png)
 
 **Chart the lengths.** On a job's page, each finished run's length as a line. Shown with seeded runs.
