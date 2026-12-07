@@ -44,6 +44,7 @@ jobwatch opens on its launch menu. On the pages after that, an icon for each pag
 - **Sync that never finishes.** A `syncthing` watch asks Syncthing on this machine how each folder stands: in step or not, files it could not sync, conflicted copies, paused folders, and devices not seen. `service` and `process` watches say when something that must keep running is not: lsyncd, zrepl, a desktop sync client, or a backup app that only works while it is open.
 - **Disk images, and drives you put away.** A drive of Clonezilla or Rescuezilla images is read as that: how many, the newest, and an image with a part that came out empty. A ddrescue map says what could not be read. A watch marked removable does not complain while its drive is away: it goes by what it saw when the drive was last attached, so a monthly image that is three months old is still noticed.
 - **Configuration kept in Git.** `git`, `yadm`, `chezmoi` and `etckeeper` watches say when changes have sat uncommitted for more than a day, when commits have sat unpushed, when a history is on this machine only, and when nothing commits `/etc` daily. A day's work in progress is not a finding.
+- **It finds what you already have.** The Watch page, and `jobwatch suggest`, list the backups, snapshots and sync already set up on the machine (timers, system cron lines, Snapper, Timeshift, ZFS, Btrfs, Syncthing, Déjà Dup, Vorta, Pika Backup, Kopia, yadm, chezmoi, etckeeper), each one press to add. Nothing is added until you ask.
 - **Your history from day one.** Import a timer's service from the journal, or an rsync, rclone or cron log, so there is something to go on before jobwatch has recorded a run. Imported runs are marked ◌, lower confidence.
 - **Respace, suggested.** Start times that would overlap less, for you to change by hand.
 
@@ -138,6 +139,8 @@ jobwatch follow --cron COMMAND --name JOB      the same for a line of /etc/cront
 jobwatch follow | unfollow JOB                 list them, or stop following one
 jobwatch watch KIND [TARGET] [--max-age 26h]   look at a place or a tool on every check
 jobwatch watch [--now] | unwatch NAME          list the watches (or the kinds), or stop one
+jobwatch suggest [--add]                       what is set up here that it could follow or watch
+jobwatch check --plugin                        one line and exit 0/1/2, for Nagios, Icinga, checkmk
 jobwatch respace                     suggest start times; nothing is applied
 ```
 
@@ -178,6 +181,21 @@ The false-alarm rate and the detection of planted faults are measured against a 
 - **The crontab is changed only when you agree**, one line at a time, with the line before and after shown first and an undo. A line that needs the shell (a redirect, a pipe) is not changed; jobwatch says to put it in a script.
 - **Recorded commands run directly, never through a shell**, and their exit code is passed on. Their environment and output are not passed through unchanged yet.
 - **Reading is read-only.** Import lists timers with `systemctl list-timers` and reads with `journalctl`; neither changes anything.
+
+## What it works with
+
+jobwatch reads the things backups have in common, so most tools need nothing written for them. How much it can tell depends on what the tool leaves behind.
+
+| Kind of backup | Tools | What jobwatch can tell |
+|---|---|---|
+| Snapshots | Snapper, Timeshift, ZFS (sanoid, syncoid, zfs-auto-snapshot, zrepl, znapzend, pyznap), Btrfs (btrbk, yabsnap, snap-pac), LVM | Runs of their timers and cron lines; the snapshots themselves, the newest, and how full the pool or disk is; cleanup left off |
+| Deduplicated, encrypted archives | Borg (borgmatic, Vorta, Pika Backup), restic (resticprofile, autorestic, Backrest), Kopia, duplicity (Déjà Dup, duply), rdiff-backup, rsnapshot, Back In Time | Runs, with what an exit code means; a repository's newest backup without its password; a lock left behind; the tool's own list when it has its password |
+| Mirrors and sync | rsync, rclone, Unison, lsyncd, Syncthing, desktop cloud clients | Runs and their logs; Syncthing folder by folder; whether a sync program is running; the newest file in the synced folder |
+| Disk images | Clonezilla, Rescuezilla, ddrescue, dd, partclone, fsarchiver, ReaR | The images afterwards: the newest, an empty part, an unfinished rescue; a drive that is put away |
+| Configuration | Git, yadm, chezmoi, etckeeper, Stow, dotbot, rcm | The last commit; changes left uncommitted; commits left unpushed |
+| Anything else | A script, a cloud service, a backup server | A `path` watch on what it writes, a `command` that prints when it last worked, or a `plugin` in the Nagios form |
+
+What it cannot see: a backup made with the machine off (imaging from a USB stick) until its drive is attached; a backup another machine pulls from this one, or a backup server's own verdict (run jobwatch there, or use a `command` watch); a cloud service's own backups; and a run of a desktop app's scheduler as it happens (it sees the result, and whether the app is running).
 
 ## Known problems
 

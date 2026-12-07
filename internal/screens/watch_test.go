@@ -8,13 +8,14 @@ import (
 
 	"github.com/CurtisD4q/jobwatch/internal/jw"
 	loom "github.com/CurtisD4q/min-loom"
-	"github.com/CurtisD4q/min-tools/run"
 )
 
 // A watch is listed on the Watch page with what it saw, counts on the
 // overview as a job does, and its own page says what it saw.
 func TestWatchPage(t *testing.T) {
-	o := Options{Book: &loom.Book{Dir: t.TempDir(), Exec: run.Local{}}}
+	// Nothing of the machine the test runs on: no timers, and an empty home.
+	t.Setenv("HOME", t.TempDir())
+	o := Options{Book: &loom.Book{Dir: t.TempDir(), Exec: timersExec{}}}
 	empty := text(Watches(o))
 	for _, w := range []string{"Nothing is watched yet", "A folder, repository or drive", "Snapper", "Déjà Dup", "ZFS snapshots", "Btrfs snapshots", "A monitoring plugin"} {
 		if !strings.Contains(empty, w) {
@@ -43,6 +44,20 @@ func TestWatchPage(t *testing.T) {
 	}
 	if gone := text(Evidence(o, "usb")); !strings.Contains(gone, "unreachable") || !strings.Contains(gone, "not plugged in") {
 		t.Errorf("the missing drive's page:\n%s", gone)
+	}
+	// What is set up on the machine is offered, and adding it is one press.
+	etc := t.TempDir()
+	old := etcDir
+	etcDir = etc
+	t.Cleanup(func() { etcDir = old })
+	if err := os.MkdirAll(filepath.Join(etc, "snapper", "configs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(etc, "snapper", "configs", "root"), []byte("SUBVOLUME=\"/\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if found := text(Watches(o)); !strings.Contains(found, "Found on this machine") || !strings.Contains(found, "+ Snapper's snapshots of root") || !strings.Contains(found, "2 watches") {
+		t.Errorf("what was found is not offered:\n%s", found)
 	}
 	if len(Entries(o)) != 11 {
 		t.Error("Watch is not on the home list")

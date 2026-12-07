@@ -38,6 +38,10 @@ var watchChoices = []struct{ kind, label, ask, hint string }{
 func Watches(o Options) *mint.Screen {
 	scr := &mint.Screen{Icon: "◎", Title: "Watch"}
 	scr.Poll = o.live()
+	// What is found on the machine is looked for when the page opens and
+	// after something is added, not on every redraw.
+	var found []jw.Suggestion
+	looked := false
 	scr.Refresh = func(s *mint.Screen) {
 		jo := o.jwOpts()
 		ws, err := jw.LoadWatches(jo)
@@ -82,7 +86,7 @@ func Watches(o Options) *mint.Screen {
 					OnSelect: func(ctx *mint.Ctx, i int, _ []string) { ctx.Push(Evidence(o, ws[i].Name)) },
 				}),
 				mint.Spacer(),
-				mint.Action(mint.ActionOpts{ID: "watch-now", Label: "Look at them all now", Get: func() string { return plural(len(ws), "watch") },
+				mint.Action(mint.ActionOpts{ID: "watch-now", Label: "Look at them all now", Get: func() string { return watchCount(len(ws)) },
 					OnActivate: func(ctx *mint.Ctx) {
 						var err error
 						ctx.Busy("Looking…", func() { _, err = jw.LookAll(jo) })
@@ -91,7 +95,7 @@ func Watches(o Options) *mint.Screen {
 							ctx.ToastError(err.Error())
 							return
 						}
-						ctx.Toast("Looked at " + plural(len(ws), "watch") + ".")
+						ctx.Toast("Looked at " + watchCount(len(ws)) + ".")
 					}}),
 				mint.Action(mint.ActionOpts{ID: "watch-stop", Label: "Stop watching one…",
 					OnActivate: func(ctx *mint.Ctx) {
@@ -123,7 +127,54 @@ func Watches(o Options) *mint.Screen {
 			add = append(add, mint.Action(mint.ActionOpts{ID: "watch-add-" + c.kind, Label: c.label,
 				OnActivate: func(ctx *mint.Ctx) { addWatch(ctx, o, c.kind, c.ask, c.hint) }}))
 		}
-		s.Sections = []mint.Section{{Rows: intro}, {Name: "Watching", Rows: list}, {Name: "Watch something", Rows: add}}
+		s.Sections = []mint.Section{{Rows: intro}, {Name: "Watching", Rows: list}}
+		if !looked {
+			found, looked = jw.Suggest(jo), true
+		}
+		if len(found) > 0 {
+			sug := []mint.Row{caption("Backups, snapshots and sync already set up here. Adding one changes nothing on the machine.")}
+			for i, sg := range found {
+				sg := sg
+				verb := "watch"
+				if sg.Follow != nil {
+					verb = "follow"
+				}
+				sug = append(sug, mint.Action(mint.ActionOpts{ID: fmt.Sprintf("watch-found-%d", i), Label: "+ " + sg.What, Get: func() string { return verb },
+					OnActivate: func(ctx *mint.Ctx) {
+						var err error
+						ctx.Busy("Looking…", func() { err = sg.Accept(jo) })
+						looked = false
+						o.changed()
+						if err != nil {
+							ctx.ToastError(err.Error())
+							return
+						}
+						ctx.Toast("Added as " + sg.Name() + ".")
+					}}))
+			}
+			if len(found) > 1 {
+				sug = append(sug, mint.Action(mint.ActionOpts{ID: "watch-found-all", Label: "Add them all", Get: func() string { return plural(len(found), "thing") },
+					OnActivate: func(ctx *mint.Ctx) {
+						failed := 0
+						ctx.Busy("Looking…", func() {
+							for _, sg := range found {
+								if sg.Accept(jo) != nil {
+									failed++
+								}
+							}
+						})
+						looked = false
+						o.changed()
+						if failed > 0 {
+							ctx.ToastWarn(fmt.Sprintf("%d could not be added.", failed))
+							return
+						}
+						ctx.Toast("Added.")
+					}}))
+			}
+			s.Sections = append(s.Sections, mint.Section{Name: "Found on this machine", Rows: sug})
+		}
+		s.Sections = append(s.Sections, mint.Section{Name: "Watch something", Rows: add})
 	}
 	return o.withKeys(scr)
 }
@@ -180,4 +231,11 @@ func addWatch(ctx *mint.Ctx, o Options, kind, ask, hint string) {
 		lines = []string{"Nothing to say about it yet."}
 	}
 	ctx.Message("Watching "+name, strings.Join(lines, "\n"))
+}
+
+func watchCount(n int) string {
+	if n == 1 {
+		return "1 watch"
+	}
+	return fmt.Sprintf("%d watches", n)
 }
