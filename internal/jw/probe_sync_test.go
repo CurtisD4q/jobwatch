@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
 )
 
 // The configuration and answers are as Syncthing 1.27 gives them.
