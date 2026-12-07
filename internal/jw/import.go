@@ -46,7 +46,7 @@ func ImportJournalFrom(o Options, unit, since string, user bool) (int, error) {
 	if user {
 		argv = append(argv, "--user")
 	}
-	argv = append(argv, "-u", unit, "--since="+journalSince(since), "--no-pager", "-o", "short-iso")
+	argv = append(argv, "-u", unit, "--since="+journalSince(since), "--no-pager", "-o", "json")
 	r := o.book().Exec.Run(context.Background(), action.Pipeline{{Argv: argv, Timeout: 30 * time.Second}})
 	if r.Err != nil {
 		return 0, r.Err
@@ -59,7 +59,14 @@ func ImportJournalFrom(o Options, unit, since string, user bool) (int, error) {
 		return 0, fmt.Errorf("%s", msg)
 	}
 	name := strings.TrimSuffix(unit, ".service")
-	runs := ParseJournal(string(r.Stdout), name)
+	// As JSON, the journal says what happened to the unit in systemd's
+	// own terms, which reads a service of any type; text is read as before.
+	var runs []loom.Run
+	if out := strings.TrimSpace(string(r.Stdout)); strings.HasPrefix(out, "{") {
+		runs = ParseJournalJSON(out, name)
+	} else {
+		runs = ParseJournal(out, name)
+	}
 	if err := o.book().ReplaceImport(name, runs); err != nil {
 		return 0, err
 	}

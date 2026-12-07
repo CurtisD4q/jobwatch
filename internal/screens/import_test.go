@@ -2,9 +2,13 @@ package screens
 
 import (
 	"context"
+	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/CurtisD4q/jobwatch/internal/jw"
 	loom "github.com/CurtisD4q/min-loom"
 	"github.com/CurtisD4q/min-tools/action"
 )
@@ -48,7 +52,7 @@ func TestTimerServices(t *testing.T) {
 func TestImportScreen(t *testing.T) {
 	o := Options{Book: &loom.Book{Dir: t.TempDir(), Exec: timersExec{system: systemTimers, user: userTimers}}}
 	frame := text(Import(o))
-	for _, w := range []string{"From the journal", "backup", "system", "photos", "yours", "A service by name", "rsync log", "cron log", "lower confidence"} {
+	for _, w := range []string{"follow from the journal", "backup", "system", "photos", "yours", "A service by name", "rsync log", "cron log", "lower confidence"} {
 		if !strings.Contains(frame, w) {
 			t.Errorf("lacks %q:\n%s", w, frame)
 		}
@@ -60,5 +64,46 @@ func TestImportScreen(t *testing.T) {
 	// Where lines break depends on the width, so compare the words.
 	if g := strings.Join(strings.Fields(text(Guide(o))), " "); !strings.Contains(g, "① Add your jobs") || !strings.Contains(g, "It never changes a") {
 		t.Fatal(g)
+	}
+}
+
+// A followed timer is marked on the Import page, and the system's cron
+// lines are listed on Add job, each with where it stands.
+func TestFollowedShowsOnTheScreens(t *testing.T) {
+	o := Options{Book: &loom.Book{Dir: t.TempDir(), Exec: timersExec{system: systemTimers, user: userTimers}}}
+	if _, err := jw.Follow(o.jwOpts(), jw.Followed{Kind: "timer", Unit: "backup.service"}); err != nil {
+		var nr jw.NotRead
+		if !errors.As(err, &nr) {
+			t.Fatal(err)
+		}
+	}
+	frame := text(Import(o))
+	for _, w := range []string{"✓ followed · system", "Read the followed jobs again"} {
+		if !strings.Contains(frame, w) {
+			t.Errorf("lacks %q:\n%s", w, frame)
+		}
+	}
+
+	etc := t.TempDir()
+	old := etcDir
+	etcDir = etc
+	t.Cleanup(func() { etcDir = old })
+	if err := os.MkdirAll(filepath.Join(etc, "cron.d"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(etc, "cron.d", "timeshift-hourly"), []byte("0 * * * * root timeshift --check --scripted\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(etc, "crontab"), []byte("25 6 * * * root test -x /usr/sbin/anacron || run-parts /etc/cron.daily\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := jw.Follow(o.jwOpts(), jw.Followed{Name: "timeshift", Kind: "cron", As: "root", Command: "timeshift --check --scripted"}); err != nil {
+		t.Fatal(err)
+	}
+	frame = text(AddJobs(o))
+	for _, w := range []string{"System cron", "timeshift --check --scripted", "followed as timeshift", "handed to anacron"} {
+		if !strings.Contains(frame, w) {
+			t.Errorf("lacks %q:\n%s", w, frame)
+		}
 	}
 }

@@ -81,7 +81,7 @@ func main() {
 // `jobwatch help` lists them; --help is the screens' own help.
 var commands = map[string]bool{
 	"record": true, "report": true, "timeline": true, "forecast": true,
-	"schedule": true, "check": true, "import": true, "respace": true, "audit": true,
+	"schedule": true, "check": true, "import": true, "follow": true, "unfollow": true, "respace": true, "audit": true,
 	"help": true,
 }
 

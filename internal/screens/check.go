@@ -10,8 +10,12 @@ import (
 )
 
 func (o Options) jwOpts() jw.Options {
-	return jw.Options{Dir: o.Book.Dir, Exec: o.Book.Exec, Program: o.Program, Home: o.Home, Now: o.Book.Now, Record: o.Record}
+	return jw.Options{Dir: o.Book.Dir, Exec: o.Book.Exec, Program: o.Program, Home: o.Home, Now: o.Book.Now, Record: o.Record, Etc: etcDir}
 }
+
+// etcDir is where the system's cron files are read from. Tests point it
+// away from the machine's own.
+var etcDir = "/etc"
 
 // BackgroundCheck turns the check that sends alerts on and off, and sets
 // whether it only shadows and whether it notifies. Turning it on or off is
