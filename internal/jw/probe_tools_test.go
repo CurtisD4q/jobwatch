@@ -11,9 +11,24 @@ import (
 	jobhealth "github.com/CurtisD4q/min-jobhealth"
 )
 
-// tree makes files under root, each as old as given.
+// tree makes files under root, each as old as given. A folder made on the
+// way and not named is made old, so the real clock never decides what is
+// newest: the tests' now is fixed, and the machine's clock moves on.
 func tree(t *testing.T, root string, files map[string]time.Duration) {
 	t.Helper()
+	defer func() {
+		old := watchNow.Add(-10000 * time.Hour)
+		_ = filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
+			if err != nil || !d.IsDir() || p == root {
+				return nil
+			}
+			rel, _ := filepath.Rel(root, p)
+			if _, named := files[filepath.ToSlash(rel)+"/"]; !named {
+				_ = os.Chtimes(p, old, old)
+			}
+			return nil
+		})
+	}()
 	// Folders last, so making a file in one does not move its time.
 	var rels []string
 	for rel := range files {

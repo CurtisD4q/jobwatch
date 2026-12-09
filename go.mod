@@ -5,7 +5,7 @@ go 1.21
 require (
 	github.com/CurtisD4q/min-base v0.0.0-20261204184524-f123127ca96a
 	github.com/CurtisD4q/min-jobhealth v0.0.0-20261204192024-1b2a5bfb2578
-	github.com/CurtisD4q/min-kit v0.0.0-20261207001304-c69b4e3ca9f6
+	github.com/CurtisD4q/min-kit v0.0.0-20261208223241-de1e0e12fcab
 	github.com/CurtisD4q/min-loom v0.0.0-20261204204947-331e95d978b2
 	github.com/CurtisD4q/min-tools v0.0.0-20261204215913-df1dfa739941
 )
