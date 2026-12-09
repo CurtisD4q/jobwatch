@@ -4,10 +4,8 @@ github.com/CurtisD4q/min-contracts v0.0.0-20261205003154-370539c5ad12 h1:pdOv532
 github.com/CurtisD4q/min-contracts v0.0.0-20261205003154-370539c5ad12/go.mod h1:hwGd4i0sA+6plxji2grqubHIuFfyAeGazhmayepNUlM=
 github.com/CurtisD4q/min-jobhealth v0.0.0-20261204192024-1b2a5bfb2578 h1:xSgynnTOMdXHQnCA4IOJuzwh6PmQfi2Ow5vgGdb6Jm0=
 github.com/CurtisD4q/min-jobhealth v0.0.0-20261204192024-1b2a5bfb2578/go.mod h1:vGURJfRZ8i5KuPjkJpTdjN3OyLDnCUeb1vUGGSI4JT0=
-github.com/CurtisD4q/min-kit v0.0.0-20261206233544-0989bde888e4 h1:CYI7xST9v+tyIeVCW0NbyvSy/VW91fXs6uczn6/b03s=
-github.com/CurtisD4q/min-kit v0.0.0-20261206233544-0989bde888e4/go.mod h1:5LhqUHgV4j3jaZOz/UH42hYW3+1mcX5sb97uCCcrKUs=
-github.com/CurtisD4q/min-kit v0.0.0-20261207001304-c69b4e3ca9f6 h1:Zc+/OpusI268MukquAupfsJkU6LSJFwfoly+Kxdyqf8=
-github.com/CurtisD4q/min-kit v0.0.0-20261207001304-c69b4e3ca9f6/go.mod h1:5LhqUHgV4j3jaZOz/UH42hYW3+1mcX5sb97uCCcrKUs=
+github.com/CurtisD4q/min-kit v0.0.0-20261208223241-de1e0e12fcab h1:nFR0CdCwntEX6WpPnUt9UeqGZXskTuTY2Vv8FUxl8Ok=
+github.com/CurtisD4q/min-kit v0.0.0-20261208223241-de1e0e12fcab/go.mod h1:5LhqUHgV4j3jaZOz/UH42hYW3+1mcX5sb97uCCcrKUs=
 github.com/CurtisD4q/min-loom v0.0.0-20261204204947-331e95d978b2 h1:mIQ1Cv75xiZOGvg0kJGx+Odhb700zZA33B6xnun5ST4=
 github.com/CurtisD4q/min-loom v0.0.0-20261204204947-331e95d978b2/go.mod h1:5v1YXcK42zppjwuL5sIHp0vhOR36h1E6BJsNxsNWylA=
 github.com/CurtisD4q/min-tools v0.0.0-20261204215913-df1dfa739941 h1:BX9C8Gw7hm0Z5cKzUeZ/XdzAD/n2BWXfPUQB6cuycBw=
